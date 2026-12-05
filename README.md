@@ -1,0 +1,96 @@
+# JVL Star Cable TV — Website + Products & Services Admin
+
+Laravel 12 · Inertia.js 2 · Vue 3 · Tailwind CSS 4
+
+**Public website** (`/`)
+- Plans grouped into service tabs: Home, Commercial (CPLAN), Business (BPLAN), DIA, Cable TV
+- "Plans start at" box, which shows the cheapest live plan
+- "Get this plan" inquiry form, which saves customer leads to the database
+
+**Admin** (`/login` → `/admin`)
+- **Products & plans**: add, edit, hide/show and delete plans, and filter them by service
+- **Services**: add, edit, hide/show and delete service tabs. A service that still has plans can't be deleted.
+- **Inquiries**: see website leads and set each one's status (new → contacted → scheduled → installed → closed)
+
+The database comes pre-loaded with the plans and prices from the JVL Star flyers.
+
+---
+
+## Requirements
+
+- PHP 8.2+ with extensions: pdo_sqlite (or pdo_mysql), mbstring, openssl, tokenizer, xml, ctype, fileinfo
+- Composer 2
+- Node.js 20+ and npm
+
+## Run it locally
+
+```bash
+composer install
+cp .env.example .env              # Windows: copy .env.example .env
+php artisan key:generate
+php artisan migrate --seed        # answer "yes" to create the SQLite database
+npm install
+npm run build                     # or `npm run dev` while editing
+php artisan serve
+```
+
+Open http://localhost:8000. For the admin, go to http://localhost:8000/login.
+
+**Admin account:** the seeder creates it from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `.env`.
+If `ADMIN_PASSWORD` is empty, it generates a random password and prints it once in the terminal, so copy it then.
+
+## Going live (MySQL)
+
+1. Create a MySQL database and user. Then edit `.env` on the server:
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://your-domain.com
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=jvlstar
+   DB_USERNAME=...
+   DB_PASSWORD=...
+   ADMIN_EMAIL=you@yourcompany.com
+   ADMIN_PASSWORD=a-strong-password
+   ```
+2. On the server, run:
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   php artisan key:generate        # first deploy only
+   php artisan migrate --seed --force
+   npm ci && npm run build         # or build locally and upload public/build
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+3. Point the domain's **document root to the `public/` folder**. Never point it to the project root.
+4. Make `storage/` and `bootstrap/cache/` writable by the web server.
+5. Use HTTPS.
+
+Running the seeder again is safe. It skips the admin account if it already exists, and it skips the plan catalog if any services exist, so it never overwrites prices you've edited.
+
+## Business details
+
+Phone, address and Facebook link come from `.env`:
+`SITE_PHONE`, `SITE_ADDRESS`, `SITE_FACEBOOK`. Run `php artisan config:clear` after you change them.
+
+## Where things are
+
+| What | File |
+|---|---|
+| Routes | `routes/web.php` |
+| Public page data | `app/Http/Controllers/HomeController.php` |
+| Admin controllers | `app/Http/Controllers/Admin/` |
+| Models | `app/Models/Service.php`, `Plan.php`, `Inquiry.php` |
+| Tables | `database/migrations/` |
+| Flyer prices (seed data) | `database/seeders/CatalogSeeder.php` |
+| Website page | `resources/js/Pages/Home.vue` |
+| Admin pages | `resources/js/Pages/Admin/` |
+| Brand colors & fonts | `resources/css/app.css` (`@theme`) |
+
+## Ideas for later
+
+- Staff roles: a `role` column on users, for example Admin edits prices and Staff only handles inquiries
+- An email or SMS alert to sales when a new inquiry arrives
+- A coverage-area checker (barangay list)
+- Online bill payment and a customer portal
