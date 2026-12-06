@@ -3,6 +3,7 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref, watch } from 'vue';
 import ApplySheet from '../Components/ApplySheet.vue';
 import LocationSheet from '../Components/LocationSheet.vue';
+import ModemGuide from '../Components/ModemGuide.vue';
 import { peso, telHref } from '../utils/format';
 import { mapDirectionsUrl, mapEmbedUrl } from '../utils/maps';
 
@@ -429,6 +430,8 @@ const steps = [
                         <span><b>Current advisory:</b> {{ advisory }}</span>
                     </div>
                 </div>
+
+                <ModemGuide />
 
                 <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <li
