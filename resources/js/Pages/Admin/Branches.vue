@@ -3,6 +3,7 @@ import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import AdminLayout from '../../Layouts/AdminLayout.vue';
 import { peso } from '../../utils/format';
+import { isShortMapsLink, mapEmbedUrl, normalizeLocation } from '../../utils/maps';
 
 const props = defineProps({
     branches: { type: Array, required: true },
@@ -11,7 +12,7 @@ const props = defineProps({
 
 const editingId = ref(null);   // null = closed, 0 = new, >0 = editing
 const form = useForm({
-    name: '', phone: '', address: '', coverage: '', is_active: true, sort_order: 0,
+    name: '', phone: '', address: '', map_location: '', coverage: '', is_active: true, sort_order: 0,
     service_ids: [], plan_ids: [],
 });
 const formTitle = computed(() => (editingId.value ? 'Edit branch' : 'Add branch'));
@@ -34,6 +35,7 @@ function openEdit(b) {
         name: b.name,
         phone: b.phone ?? '',
         address: b.address ?? '',
+        map_location: b.map_location ?? '',
         coverage: b.coverage ?? '',
         is_active: b.is_active,
         sort_order: b.sort_order,
@@ -42,6 +44,16 @@ function openEdit(b) {
     });
     editingId.value = b.id;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const mapPreview = computed(() => {
+    const loc = form.map_location || form.address;
+    return loc && !isShortMapsLink(loc) ? mapEmbedUrl(loc) : null;
+});
+const shortLinkWarning = computed(() => isShortMapsLink(form.map_location));
+
+function cleanMapLocation() {
+    form.map_location = normalizeLocation(form.map_location);
 }
 
 function close() {
@@ -123,6 +135,24 @@ function summary(b) {
                 <input v-model="form.address" class="input" />
                 <span v-if="form.errors.address" class="text-red-300">{{ form.errors.address }}</span>
             </label>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <label class="field">Map location
+                    <span class="text-xs text-mute">
+                        In Google Maps, find the office, then copy the link from the address bar (on a computer) and paste it here.
+                        Coordinates like <span class="font-mono">6.6929,124.6765</span> also work. Leave empty to use the address.
+                    </span>
+                    <input v-model="form.map_location" class="input" placeholder="Paste Google Maps link or lat,lng" @blur="cleanMapLocation" @paste="$nextTick(cleanMapLocation)" />
+                    <span v-if="shortLinkWarning" class="text-amber-300">
+                        Short share links (maps.app.goo.gl) can't be read. Open the link in a browser first, then copy the full address-bar link,
+                        or right-click the spot on the map and copy the coordinates.
+                    </span>
+                    <span v-if="form.errors.map_location" class="text-red-300">{{ form.errors.map_location }}</span>
+                </label>
+                <div class="overflow-hidden rounded-xl border border-navy-600 bg-navy-950">
+                    <iframe v-if="mapPreview" :src="mapPreview" title="Map preview" class="h-56 w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <div v-else class="flex h-56 items-center justify-center px-6 text-center text-sm text-mute">Map preview appears here</div>
+                </div>
+            </div>
             <label class="field">Coverage areas <span class="text-xs text-mute">One barangay or town per line</span>
                 <textarea v-model="form.coverage" class="input" rows="4" placeholder="Poblacion&#10;San Emmanuel&#10;New Isabela"></textarea>
                 <span v-if="form.errors.coverage" class="text-red-300">{{ form.errors.coverage }}</span>
@@ -178,6 +208,7 @@ function summary(b) {
                 </div>
                 <p v-if="b.phone" class="text-sm text-gold">{{ b.phone }}</p>
                 <p v-if="b.address" class="text-sm text-soft">{{ b.address }}</p>
+                <p class="text-xs" :class="b.map_location ? 'text-emerald-300' : 'text-mute'">{{ b.map_location ? 'Map pin set' : 'Map uses the address' }}</p>
                 <p class="text-xs text-mute">{{ summary(b) }} · {{ b.inquiries_count }} inquiries</p>
                 <p v-if="b.coverage_list.length" class="text-xs text-mute">Covers: {{ b.coverage_list.join(', ') }}</p>
                 <p class="text-xs text-mute">Link: <span class="font-mono text-soft">/?branch={{ b.slug }}</span></p>

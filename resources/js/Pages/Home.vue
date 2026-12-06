@@ -2,6 +2,7 @@
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
 import { peso, telHref } from '../utils/format';
+import { mapDirectionsUrl, mapEmbedUrl } from '../utils/maps';
 
 const props = defineProps({
     services: { type: Array, default: () => [] },
@@ -17,6 +18,9 @@ const flash = computed(() => page.props.flash || {});
 const phone = computed(() => props.branch?.phone || site.value.phone);
 const address = computed(() => props.branch?.address || site.value.address);
 const tel = computed(() => telHref(phone.value));
+const mapLocation = computed(() => props.branch?.map_location || address.value);
+const mapSrc = computed(() => (mapLocation.value ? mapEmbedUrl(mapLocation.value) : null));
+const directionsHref = computed(() => (mapLocation.value ? mapDirectionsUrl(mapLocation.value) : null));
 
 // Branch picker: reloads the page with that branch's plans and remembers the choice.
 const STORAGE_KEY = 'jvlstar-branch';
@@ -118,6 +122,7 @@ const steps = [
                 <a href="#plans" class="hover:text-white">Plans</a>
                 <a href="#guide" class="hover:text-white">Business &amp; DIA</a>
                 <a href="#how" class="hover:text-white">How it works</a>
+                <a href="#location" class="hover:text-white">Location</a>
                 <a href="#inquire" class="hover:text-white">Apply</a>
             </nav>
             <a :href="tel" class="btn-gold">Call {{ phone }}</a>
@@ -292,6 +297,31 @@ const steps = [
                 allowfullscreen="true"
                 loading="lazy"
                 allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+            ></iframe>
+        </div>
+    </section>
+
+    <!-- Branch location -->
+    <section v-if="mapSrc" id="location" class="mx-auto mb-20 max-w-7xl px-6">
+        <div class="card flex flex-wrap overflow-hidden">
+            <div class="flex flex-[1_1_300px] flex-col gap-4 p-8">
+                <span class="text-sm font-semibold tracking-widest text-gold uppercase">Visit us</span>
+                <h2 class="text-3xl font-bold text-white">{{ branch ? branch.name + ' office' : 'Our office' }}</h2>
+                <p class="text-soft">{{ address }}</p>
+                <a :href="tel" class="font-semibold text-white hover:text-gold">{{ phone }}</a>
+                <div class="flex flex-wrap gap-3">
+                    <a :href="directionsHref" target="_blank" rel="noopener" class="btn-gold">Get directions</a>
+                    <a :href="tel" class="btn-ghost">Call the office</a>
+                </div>
+            </div>
+            <iframe
+                :key="mapSrc"
+                :src="mapSrc"
+                :title="'Map of ' + (branch ? branch.name : 'our') + ' office'"
+                class="min-h-80 w-full flex-[999_1_420px] border-0"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
             ></iframe>
         </div>
     </section>

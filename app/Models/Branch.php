@@ -14,6 +14,7 @@ class Branch extends Model
         'slug',
         'phone',
         'address',
+        'map_location',
         'coverage',
         'is_active',
         'sort_order',

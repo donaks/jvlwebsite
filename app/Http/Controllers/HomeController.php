@@ -71,6 +71,7 @@ class HomeController extends Controller
                 'slug' => $branch->slug,
                 'phone' => $branch->phone,
                 'address' => $branch->address,
+                'map_location' => $branch->map_location ?: $branch->address,
                 'coverage' => $branch->coverageList(),
             ] : null,
         ]);
