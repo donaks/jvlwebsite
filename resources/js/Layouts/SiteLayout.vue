@@ -70,9 +70,8 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
         <!-- Header -->
         <header class="sticky top-0 z-30 border-b border-navy-700 bg-navy-950/95 backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 md:px-6">
-                <Link href="/" class="flex flex-col items-center gap-1 py-1" aria-label="JVL Star Internet and Cable TV, home">
-                    <img src="/images/logo-mark.png" alt="" width="110" height="72" class="h-14 w-auto rounded-xl md:h-[72px]" />
-                    <span class="text-xs leading-none font-semibold tracking-wide whitespace-nowrap text-soft md:text-sm">Internet and Cable TV</span>
+                <Link href="/" class="block py-1" aria-label="JVL Star Internet and Cable TV, home">
+                    <img src="/images/logo.png" alt="JVL Star Internet and Cable TV" width="87" height="80" class="h-16 w-auto rounded-xl md:h-20" />
                 </Link>
 
                 <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
