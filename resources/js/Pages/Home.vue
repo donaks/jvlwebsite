@@ -67,7 +67,6 @@ onMounted(() => {
     }
 });
 
-const locationLabel = computed(() => area.value || props.branch?.name || 'Choose location');
 
 // Branch tabs / cards
 function goBranch(slug, scrollTo = null) {
@@ -205,17 +204,6 @@ const steps = [
                     <a href="#location" class="hover:text-white">Location</a>
                 </nav>
                 <div class="flex items-center gap-2.5">
-                    <button
-                        v-if="canPickLocation"
-                        type="button"
-                        class="flex min-h-10 items-center gap-1.5 rounded-full border border-navy-500 bg-navy-800 px-3.5 py-2 text-sm font-semibold text-white hover:border-gold"
-                        aria-label="Change installation location"
-                        @click="locationOpen = true"
-                    >
-                        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFC23D" stroke-width="2.2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-                        <span class="max-w-36 truncate">{{ locationLabel }}</span>
-                        <span aria-hidden="true">▾</span>
-                    </button>
                     <a :href="tel" class="btn-gold hidden md:inline-flex">Call {{ phone }}</a>
                 </div>
             </div>
@@ -303,8 +291,8 @@ const steps = [
                     <span class="text-sm font-semibold text-[#A9C6FF]">
                         {{ branch.name }} branch<template v-if="area"> · {{ area }} · fiber available</template>
                     </span>
-                    <button v-if="canPickLocation" type="button" class="text-sm font-semibold text-gold underline" @click="locationOpen = true">
-                        Change branch or area
+                    <button v-if="canPickLocation && branches.length < 2" type="button" class="text-sm font-semibold text-gold underline" @click="locationOpen = true">
+                        Change area
                     </button>
                 </div>
                 <h2 class="text-3xl font-bold text-white md:text-5xl">{{ area || branch ? 'Plans for your area' : 'Choose your plan' }}</h2>
