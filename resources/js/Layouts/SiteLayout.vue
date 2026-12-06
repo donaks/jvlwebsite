@@ -72,7 +72,7 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 md:px-6">
                 <Link href="/" class="flex flex-col items-center gap-1 py-1" aria-label="JVL Star Internet and Cable TV, home">
                     <img src="/images/logo-mark.png" alt="" width="110" height="72" class="h-14 w-auto rounded-xl md:h-[72px]" />
-                    <span class="font-display text-sm leading-none font-bold tracking-wide text-white md:text-base">JVL Star</span>
+                    <span class="text-xs leading-none font-semibold tracking-wide whitespace-nowrap text-soft md:text-sm">Internet and Cable TV</span>
                 </Link>
 
                 <nav aria-label="Main" class="hidden items-center gap-1 lg:flex">
