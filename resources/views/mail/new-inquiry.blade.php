@@ -9,6 +9,11 @@
         </tr>
         <tr>
             <td style="padding:24px;font-size:15px;line-height:1.6;">
+                @if ($branchName)
+                    <p style="margin:0 0 4px;color:#5a6785;font-size:13px;">Branch</p>
+                    <p style="margin:0 0 16px;font-weight:bold;">{{ $branchName }}</p>
+                @endif
+
                 <p style="margin:0 0 4px;color:#5a6785;font-size:13px;">Name</p>
                 <p style="margin:0 0 16px;font-weight:bold;">{{ $inquiry->name }}</p>
 

@@ -18,6 +18,7 @@ class InquiryController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],

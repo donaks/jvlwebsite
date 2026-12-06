@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
 use App\Models\Inquiry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,8 +17,11 @@ class InquiryController extends Controller
     {
         $status = in_array($request->query('status'), Inquiry::STATUSES, true) ? $request->query('status') : null;
 
-        $inquiries = Inquiry::with('plan.service')
+        $branchId = $request->integer('branch') ?: null;
+
+        $inquiries = Inquiry::with(['plan.service', 'branch'])
             ->when($status, fn ($q) => $q->where('status', $status))
+            ->when($branchId, fn ($q) => $q->where('branch_id', $branchId))
             ->latest()
             ->paginate(25)
             ->withQueryString()
@@ -29,6 +33,7 @@ class InquiryController extends Controller
                 'address' => $i->address,
                 'message' => $i->message,
                 'status' => $i->status,
+                'branch' => $i->branch?->name,
                 'plan' => $i->plan
                     ? trim(($i->plan->service?->short_label ?: $i->plan->service?->name).' · '.$i->plan->name.' '.$i->plan->speed)
                     : null,
@@ -39,6 +44,8 @@ class InquiryController extends Controller
             'inquiries' => $inquiries,
             'statuses' => Inquiry::STATUSES,
             'status' => $status,
+            'branches' => Branch::orderBy('sort_order')->orderBy('id')->get(['id', 'name']),
+            'branch' => $branchId,
             'newCount' => Inquiry::where('status', 'new')->count(),
         ]);
     }

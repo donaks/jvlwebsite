@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Branch;
+use App\Models\Plan;
 use App\Models\Service;
 use Illuminate\Database\Seeder;
 
@@ -90,6 +92,20 @@ class CatalogSeeder extends Seeder
                     'sort_order' => $j + 1,
                 ]);
             }
+        }
+
+        // First branch, offering everything. Add more branches in Admin → Branches.
+        if (! Branch::exists()) {
+            $branch = Branch::create([
+                'name' => 'Tacurong City',
+                'slug' => 'tacurong-city',
+                'phone' => config('site.phone'),
+                'address' => config('site.address'),
+                'is_active' => true,
+                'sort_order' => 1,
+            ]);
+            $branch->services()->sync(Service::pluck('id'));
+            $branch->plans()->sync(Plan::pluck('id'));
         }
     }
 }

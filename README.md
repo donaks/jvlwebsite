@@ -10,7 +10,10 @@ Laravel 12 · Inertia.js 2 · Vue 3 · Tailwind CSS 4
 **Admin** (`/login` → `/admin`)
 - **Products & plans**: add, edit, hide/show and delete plans, and filter them by service
 - **Services**: add, edit, hide/show and delete service tabs. A service that still has plans can't be deleted.
-- **Inquiries**: see website leads and set each one's status (new → contacted → scheduled → installed → closed)
+- **Branches**: add each branch with its own phone, address and coverage areas, and tick which services and plans it offers. Prices are the same at every branch.
+- **Inquiries**: see website leads by branch and set each one's status (new → contacted → scheduled → installed → closed)
+
+Visitors pick their branch at the top of the website. Plans, phone, address and coverage then switch to that branch, and the site remembers the choice. Each branch also has a shareable link, `/?branch=<slug>`.
 
 The database comes pre-loaded with the plans and prices from the JVL Star flyers.
 

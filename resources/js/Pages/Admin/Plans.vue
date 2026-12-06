@@ -9,6 +9,7 @@ const props = defineProps({
     services: { type: Array, required: true },
     filter: { type: Number, default: null },
     stats: { type: Object, required: true },
+    branchTotal: { type: Number, default: 1 },
 });
 
 const editingId = ref(null);   // null = closed, 0 = new, >0 = editing that plan
@@ -127,13 +128,14 @@ function destroy(p) {
         </form>
 
         <div class="overflow-x-auto rounded-xl border border-navy-600">
-            <table class="w-full min-w-[760px] text-left text-sm">
+            <table class="w-full min-w-[840px] text-left text-sm">
                 <thead class="bg-navy-750 text-mute">
                     <tr>
                         <th class="px-4 py-3 font-semibold">Service</th>
                         <th class="px-4 py-3 font-semibold">Plan</th>
                         <th class="px-4 py-3 font-semibold">Speed</th>
                         <th class="px-4 py-3 font-semibold">Monthly</th>
+                        <th class="px-4 py-3 font-semibold">Branches</th>
                         <th class="px-4 py-3 font-semibold">Status</th>
                         <th class="px-4 py-3 text-right font-semibold">Actions</th>
                     </tr>
@@ -144,6 +146,7 @@ function destroy(p) {
                         <td class="px-4 py-3 font-semibold text-white">{{ p.name }}</td>
                         <td class="px-4 py-3">{{ p.speed }}</td>
                         <td class="px-4 py-3 font-mono">{{ peso(p.price) }}</td>
+                        <td class="px-4 py-3 text-mute">{{ p.branches_count === branchTotal ? 'All' : p.branches_count + ' of ' + branchTotal }}</td>
                         <td class="px-4 py-3">
                             <span
                                 class="rounded-full px-2.5 py-1 text-xs font-semibold"
@@ -157,7 +160,7 @@ function destroy(p) {
                         </td>
                     </tr>
                     <tr v-if="!plans.length">
-                        <td colspan="6" class="px-4 py-8 text-center text-mute">No plans yet. Click “Add plan” to create one.</td>
+                        <td colspan="7" class="px-4 py-8 text-center text-mute">No plans yet. Click “Add plan” to create one.</td>
                     </tr>
                 </tbody>
             </table>

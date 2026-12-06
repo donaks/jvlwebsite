@@ -7,11 +7,17 @@ const props = defineProps({
     statuses: { type: Array, required: true },
     status: { type: String, default: null },
     newCount: { type: Number, default: 0 },
+    branches: { type: Array, default: () => [] },
+    branch: { type: Number, default: null },
 });
 
-function setStatusFilter(s) {
-    router.get('/admin/inquiries', s ? { status: s } : {}, { preserveState: true, preserveScroll: true });
+function filterBy(status, branch) {
+    const q = {};
+    if (status) q.status = status;
+    if (branch) q.branch = branch;
+    router.get('/admin/inquiries', q, { preserveState: true, preserveScroll: true });
 }
+const setStatusFilter = (s) => filterBy(s, props.branch);
 
 function updateStatus(inq, value) {
     router.patch(`/admin/inquiries/${inq.id}`, { status: value }, { preserveScroll: true });
@@ -34,7 +40,17 @@ const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
             <p class="mt-1 text-sm text-mute">Requests sent from the website's "Get this plan" form · {{ newCount }} new</p>
         </div>
 
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <select
+                v-if="branches.length > 1"
+                :value="branch ?? ''"
+                class="input w-auto py-2"
+                aria-label="Branch"
+                @change="filterBy(status, $event.target.value ? Number($event.target.value) : null)"
+            >
+                <option value="">All branches</option>
+                <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
+            </select>
             <button
                 v-for="s in [null, ...statuses]"
                 :key="s ?? 'all'"
@@ -52,6 +68,7 @@ const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
                 <thead class="bg-navy-750 text-mute">
                     <tr>
                         <th class="px-4 py-3 font-semibold">Received</th>
+                        <th class="px-4 py-3 font-semibold">Branch</th>
                         <th class="px-4 py-3 font-semibold">Customer</th>
                         <th class="px-4 py-3 font-semibold">Address</th>
                         <th class="px-4 py-3 font-semibold">Plan</th>
@@ -62,6 +79,7 @@ const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
                 <tbody>
                     <tr v-for="inq in inquiries.data" :key="inq.id" class="border-t border-navy-700 align-top">
                         <td class="px-4 py-3 whitespace-nowrap text-mute">{{ inq.created_at }}</td>
+                        <td class="px-4 py-3 text-soft">{{ inq.branch || '—' }}</td>
                         <td class="px-4 py-3">
                             <div class="font-semibold text-white">{{ inq.name }}</div>
                             <a :href="`tel:${inq.phone}`" class="text-gold">{{ inq.phone }}</a>
@@ -81,7 +99,7 @@ const label = (s) => s.charAt(0).toUpperCase() + s.slice(1);
                         </td>
                     </tr>
                     <tr v-if="!inquiries.data.length">
-                        <td colspan="6" class="px-4 py-8 text-center text-mute">No inquiries yet.</td>
+                        <td colspan="7" class="px-4 py-8 text-center text-mute">No inquiries yet.</td>
                     </tr>
                 </tbody>
             </table>

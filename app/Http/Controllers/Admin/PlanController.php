@@ -19,7 +19,7 @@ class PlanController extends Controller
         $services = Service::orderBy('sort_order')->orderBy('id')->get();
         $order = $services->pluck('id')->flip();
 
-        $plans = Plan::with('service')
+        $plans = Plan::with('service')->withCount('branches')
             ->when($filter, fn ($q) => $q->where('service_id', $filter))
             ->get()
             ->sortBy([
@@ -36,6 +36,7 @@ class PlanController extends Controller
                 'speed' => $p->speed,
                 'price' => (float) $p->price,
                 'is_active' => $p->is_active,
+                'branches_count' => $p->branches_count,
                 'sort_order' => $p->sort_order,
             ]);
 
@@ -47,6 +48,7 @@ class PlanController extends Controller
                 'label' => $s->short_label ?: $s->name,
             ]),
             'filter' => $filter,
+            'branchTotal' => \App\Models\Branch::count(),
             'stats' => [
                 'services' => $services->count(),
                 'plans' => Plan::count(),
@@ -59,9 +61,16 @@ class PlanController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Plan::create($this->validated($request));
+        $plan = Plan::create($this->validated($request));
 
-        return back()->with('success', 'Plan added.');
+        // New plans start out available at every branch; untick branches on the Branches page.
+        $branchIds = \App\Models\Branch::pluck('id');
+        $plan->branches()->sync($branchIds);
+        foreach (\App\Models\Branch::whereIn('id', $branchIds)->get() as $branch) {
+            $branch->services()->syncWithoutDetaching([$plan->service_id]);
+        }
+
+        return back()->with('success', 'Plan added at all branches. Change availability on the Branches page.');
     }
 
     public function update(Request $request, Plan $plan): RedirectResponse

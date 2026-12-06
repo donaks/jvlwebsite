@@ -1,20 +1,39 @@
 <script setup>
-import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, router, useForm, usePage } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
 import { peso, telHref } from '../utils/format';
 
 const props = defineProps({
     services: { type: Array, default: () => [] },
     startingPlan: { type: Object, default: null },
+    branches: { type: Array, default: () => [] },
+    branch: { type: Object, default: null },
 });
 
 const page = usePage();
 const site = computed(() => page.props.site);
 const flash = computed(() => page.props.flash || {});
-const tel = computed(() => telHref(site.value.phone));
+const phone = computed(() => props.branch?.phone || site.value.phone);
+const address = computed(() => props.branch?.address || site.value.address);
+const tel = computed(() => telHref(phone.value));
+
+// Branch picker: reloads the page with that branch's plans and remembers the choice.
+const STORAGE_KEY = 'jvlstar-branch';
+function pickBranch(slug) {
+    try { localStorage.setItem(STORAGE_KEY, slug); } catch (e) {}
+    router.get('/', { branch: slug }, { preserveScroll: true });
+}
+onMounted(() => {
+    if (props.branches.length < 2 || new URLSearchParams(window.location.search).has('branch')) return;
+    let saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+    if (saved && saved !== props.branch?.slug && props.branches.some((b) => b.slug === saved)) {
+        router.get('/', { branch: saved }, { preserveScroll: true, replace: true });
+    }
+});
 
 const activeId = ref(props.services[0]?.id ?? null);
-const active = computed(() => props.services.find((s) => s.id === activeId.value) ?? null);
+const active = computed(() => props.services.find((s) => s.id === activeId.value) ?? props.services[0] ?? null);
 
 const planOptions = computed(() =>
     props.services.flatMap((s) =>
@@ -30,7 +49,7 @@ function choose(plan) {
 }
 
 function submit() {
-    form.transform((data) => ({ ...data, plan_id: data.plan_id || null })).post('/inquiries', {
+    form.transform((data) => ({ ...data, plan_id: data.plan_id || null, branch_id: props.branch?.id ?? null })).post('/inquiries', {
         preserveScroll: true,
         onSuccess: () => form.reset(),
     });
@@ -51,10 +70,22 @@ const steps = [
     <!-- Utility bar -->
     <div class="border-b border-navy-700 text-sm text-mute">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-2">
-            <span>{{ site.address }}</span>
+            <div class="flex flex-wrap items-center gap-3">
+                <label v-if="branches.length > 1" class="flex items-center gap-2">
+                    <span class="text-mute">Branch:</span>
+                    <select
+                        :value="branch?.slug"
+                        class="rounded-md border border-navy-500 bg-navy-900 px-2 py-1 font-semibold text-white"
+                        @change="pickBranch($event.target.value)"
+                    >
+                        <option v-for="b in branches" :key="b.slug" :value="b.slug">{{ b.name }}</option>
+                    </select>
+                </label>
+                <span>{{ address }}</span>
+            </div>
             <div class="flex flex-wrap items-center gap-5">
                 <a :href="site.facebook" class="hover:text-white" target="_blank" rel="noopener">Facebook</a>
-                <a :href="tel" class="hover:text-white">24/7 support: {{ site.phone }}</a>
+                <a :href="tel" class="hover:text-white">24/7 support: {{ phone }}</a>
             </div>
         </div>
     </div>
@@ -74,7 +105,7 @@ const steps = [
                 <a href="#how" class="hover:text-white">How it works</a>
                 <a href="#inquire" class="hover:text-white">Apply</a>
             </nav>
-            <a :href="tel" class="btn-gold">Call {{ site.phone }}</a>
+            <a :href="tel" class="btn-gold">Call {{ phone }}</a>
         </div>
     </header>
 
@@ -115,6 +146,19 @@ const steps = [
             <p class="text-lg text-soft">All plans are unlimited and run on 100% fiber optic.</p>
         </div>
 
+        <div v-if="branch" class="flex flex-col gap-3 rounded-2xl border border-navy-600 bg-navy-850 p-5 md:flex-row md:items-center md:justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="text-sm text-mute">Showing plans available in</span>
+                <span class="font-display text-2xl font-bold text-white">{{ branch.name }}</span>
+                <span v-if="branch.coverage.length" class="text-sm text-soft">Serving: {{ branch.coverage.join(' · ') }}</span>
+            </div>
+            <label v-if="branches.length > 1" class="field md:w-64">Change branch
+                <select :value="branch.slug" class="input" @change="pickBranch($event.target.value)">
+                    <option v-for="b in branches" :key="b.slug" :value="b.slug">{{ b.name }}</option>
+                </select>
+            </label>
+        </div>
+
         <div class="flex flex-wrap gap-2.5" role="tablist" aria-label="Service types">
             <button
                 v-for="s in services"
@@ -148,9 +192,12 @@ const steps = [
                 </div>
             </div>
             <p v-else class="text-mute">
-                No plans listed here yet. Call <a :href="tel" class="text-gold underline">{{ site.phone }}</a> for details.
+                Call the {{ branch?.name || 'JVL Star' }} office at <a :href="tel" class="text-gold underline">{{ phone }}</a> for packages and rates.
             </p>
         </template>
+        <p v-if="!services.length" class="text-mute">
+            No services listed for this branch yet. Call <a :href="tel" class="text-gold underline">{{ phone }}</a>.
+        </p>
     </section>
 
     <!-- Guide -->
@@ -190,11 +237,11 @@ const steps = [
             <div class="flex flex-[1_1_300px] flex-col gap-4">
                 <h2 class="text-4xl font-bold text-white">Apply or ask about coverage.</h2>
                 <p class="text-lg text-[#D2DDF7]">Send your details and we'll call you back. Prefer to talk now?</p>
-                <a :href="tel" class="btn-gold self-start text-xl">{{ site.phone }}</a>
+                <a :href="tel" class="btn-gold self-start text-xl">{{ phone }}</a>
                 <dl class="mt-4 flex flex-col gap-4 text-[15px]">
                     <div>
-                        <dt class="text-sm text-[#D2DDF7]">Office</dt>
-                        <dd class="text-white">{{ site.address }}</dd>
+                        <dt class="text-sm text-[#D2DDF7]">{{ branch ? branch.name + ' office' : 'Office' }}</dt>
+                        <dd class="text-white">{{ address }}</dd>
                     </div>
                     <div>
                         <dt class="text-sm text-[#D2DDF7]">Facebook</dt>

@@ -10,6 +10,7 @@ class Inquiry extends Model
     public const STATUSES = ['new', 'contacted', 'scheduled', 'installed', 'closed'];
 
     protected $fillable = [
+        'branch_id',
         'name',
         'phone',
         'email',
@@ -18,6 +19,11 @@ class Inquiry extends Model
         'message',
         'status',
     ];
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
 
     public function plan(): BelongsTo
     {

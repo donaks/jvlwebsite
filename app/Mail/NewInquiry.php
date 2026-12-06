@@ -21,7 +21,7 @@ class NewInquiry extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'New website inquiry: '.$this->inquiry->name,
+            subject: 'New website inquiry: '.$this->inquiry->name.($this->inquiry->branch ? ' ('.$this->inquiry->branch->name.')' : ''),
             replyTo: $this->inquiry->email
                 ? [new Address($this->inquiry->email, $this->inquiry->name)]
                 : [],
@@ -39,6 +39,7 @@ class NewInquiry extends Mailable
                 'planLabel' => $plan
                     ? trim(($plan->service?->short_label ?: $plan->service?->name).' · '.$plan->name.' '.$plan->speed.' — ₱'.number_format((float) $plan->price, 2).'/mo')
                     : 'Not sure yet',
+                'branchName' => $this->inquiry->branch?->name,
                 'adminUrl' => url('/admin/inquiries'),
             ],
         );
