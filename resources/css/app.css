@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Self-hosted fonts (bundled into public/assets/fonts by Vite) */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+
 @source '../views';
 @source '../js';
 
@@ -25,6 +34,9 @@
 
     --color-mute: #9fb0d4;
     --color-soft: #c4d0ea;
+    --color-sky: #a9c6ff;      /* labels on dark/royal backgrounds */
+    --color-pale: #d2ddf7;     /* body text on royal backgrounds */
+    --color-overlay: #030818;  /* dimmed backdrop behind sheets */
 }
 
 @layer base {
@@ -59,4 +71,38 @@
     .card {
         @apply rounded-2xl border border-navy-600 bg-navy-800;
     }
+}
+
+/* Facebook page feed iframe */
+.fb-feed {
+    border: none;
+    overflow: hidden;
+    width: 100%;
+}
+
+/* Inertia page-load progress bar (its built-in inline <style> is turned off in app.js) */
+#nprogress {
+    pointer-events: none;
+}
+#nprogress .bar {
+    background: var(--color-gold);
+    position: fixed;
+    z-index: 1031;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+}
+#nprogress .peg {
+    display: block;
+    position: absolute;
+    right: 0;
+    width: 100px;
+    height: 100%;
+    box-shadow: 0 0 10px var(--color-gold), 0 0 5px var(--color-gold);
+    opacity: 1;
+    transform: rotate(3deg) translate(0, -4px);
+}
+#nprogress .spinner {
+    display: none;
 }

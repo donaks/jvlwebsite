@@ -49,7 +49,7 @@ const cardPerks = ['Free installation', 'No hidden charges', '24/7 support'];
 
         <div class="flex flex-col gap-2">
             <div v-if="branch" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span class="text-sm font-semibold text-[#A9C6FF]">
+                <span class="text-sm font-semibold text-sky">
                     {{ branch.name }} branch<template v-if="ui.area"> · {{ ui.area }} · fiber available</template>
                 </span>
                 <button v-if="hasAreas" type="button" class="text-sm font-semibold text-gold underline" @click="openLocation()">
@@ -97,7 +97,7 @@ const cardPerks = ['Free installation', 'No hidden charges', '24/7 support'];
                     <span v-if="p.is_popular" class="absolute -top-3 left-5 rounded-full bg-gold px-3 py-0.5 text-xs font-bold text-ink">Most popular</span>
                     <div class="flex items-end justify-between gap-3 lg:flex-col lg:items-start">
                         <div>
-                            <div class="text-xs font-semibold text-[#A9C6FF]">UP TO</div>
+                            <div class="text-xs font-semibold text-sky">UP TO</div>
                             <div class="font-display text-4xl leading-none font-bold text-white">{{ p.speed }}</div>
                         </div>
                         <div class="text-right lg:text-left">

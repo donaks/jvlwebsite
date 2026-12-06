@@ -88,9 +88,9 @@ const fbFeedUrl = computed(() =>
                     <iframe
                         :src="fbFeedUrl"
                         title="JVL Star Cable TV Facebook posts"
+                        class="fb-feed"
                         width="500"
                         height="520"
-                        style="border: none; overflow: hidden; width: 100%"
                         scrolling="no"
                         frameborder="0"
                         allowfullscreen="true"

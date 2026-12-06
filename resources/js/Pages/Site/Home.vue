@@ -52,7 +52,7 @@ const quickLinks = computed(() => [
             </div>
         </div>
         <div v-if="startingPlan" class="flex flex-[1_1_300px] flex-col gap-1 rounded-3xl bg-royal p-7 md:p-8">
-            <span class="text-sm font-semibold tracking-wide text-[#A9C6FF] uppercase">Plans start at</span>
+            <span class="text-sm font-semibold tracking-wide text-sky uppercase">Plans start at</span>
             <span class="font-display text-6xl leading-none font-bold text-white md:text-7xl">{{ peso(startingPlan.price, false) }}</span>
             <span class="text-lg font-semibold text-gold">up to {{ startingPlan.speed }} · per month</span>
         </div>
@@ -99,7 +99,7 @@ const quickLinks = computed(() => [
     <section v-if="featured.length" class="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-16 md:px-6 md:py-20">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <span v-if="branch" class="text-sm font-semibold text-[#A9C6FF]">{{ branch.name }} branch</span>
+                <span v-if="branch" class="text-sm font-semibold text-sky">{{ branch.name }} branch</span>
                 <h2 class="text-3xl font-bold text-white md:text-5xl">Popular plans</h2>
             </div>
             <Link href="/plans" class="font-semibold text-gold hover:underline">See all plans →</Link>

@@ -14,10 +14,7 @@
         <meta property="og:description" content="100% fiber internet plans for homes and businesses. Free installation, 24/7 support.">
         <meta property="og:image" content="{{ url('/images/og-image.png') }}">
         <meta property="og:url" content="{{ url('/') }}">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets')
         @inertiaHead
     </head>
     <body class="bg-navy-950 text-slate-200 font-sans antialiased">

@@ -59,7 +59,7 @@ function submit() {
 <template>
     <Teleport to="body">
         <Transition enter-from-class="opacity-0" leave-to-class="opacity-0" enter-active-class="transition" leave-active-class="transition">
-            <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-[#030818]/70 md:items-center" @click.self="emit('close')">
+            <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-overlay/70 md:items-center" @click.self="emit('close')">
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -91,13 +91,13 @@ function submit() {
                         <!-- Plan summary / picker -->
                         <div v-if="!isCoverage && plan" class="flex items-center justify-between gap-3 rounded-2xl bg-royal px-4 py-3.5">
                             <div>
-                                <div class="text-xs font-semibold text-[#A9C6FF]">YOUR PLAN</div>
+                                <div class="text-xs font-semibold text-sky">YOUR PLAN</div>
                                 <div class="font-bold text-white">{{ plan.service }} · {{ plan.speed }}</div>
-                                <div class="text-sm text-[#D2DDF7]">
+                                <div class="text-sm text-pale">
                                     {{ branch ? branch.name + ' branch' : '' }}<template v-if="area"> · {{ area }}</template>
                                 </div>
                             </div>
-                            <div class="text-right text-lg font-bold text-gold">{{ peso(plan.price, false) }}<span class="block text-xs font-medium text-[#D2DDF7]">per month</span></div>
+                            <div class="text-right text-lg font-bold text-gold">{{ peso(plan.price, false) }}<span class="block text-xs font-medium text-pale">per month</span></div>
                         </div>
                         <label v-else-if="!isCoverage" class="field">Plan
                             <select v-model="form.plan_id" class="input">

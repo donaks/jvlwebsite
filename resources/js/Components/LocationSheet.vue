@@ -59,7 +59,7 @@ const noMatches = computed(() => groups.value.every((g) => !g.items.length));
 <template>
     <Teleport to="body">
         <Transition enter-from-class="opacity-0" leave-to-class="opacity-0" enter-active-class="transition" leave-active-class="transition">
-            <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-[#030818]/70 md:items-center" @click.self="emit('close')">
+            <div v-if="open" class="fixed inset-0 z-50 flex items-end justify-center bg-overlay/70 md:items-center" @click.self="emit('close')">
                 <div
                     role="dialog"
                     aria-modal="true"
@@ -96,7 +96,7 @@ const noMatches = computed(() => groups.value.every((g) => !g.items.length));
                             >
                                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC23D" stroke-width="2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
                                 <span class="flex-1">{{ item.label }}</span>
-                                <span v-if="item.area" class="text-xs text-[#A9C6FF]">Fiber available</span>
+                                <span v-if="item.area" class="text-xs text-sky">Fiber available</span>
                             </button>
                         </div>
                         <p v-if="noMatches" class="rounded-xl bg-navy-850 px-4 py-3 text-sm text-soft">No match for “{{ query }}”.</p>

@@ -93,6 +93,9 @@ Phone, address and Facebook link come from `.env`:
 | Website page | `resources/js/Pages/Home.vue` |
 | Admin pages | `resources/js/Pages/Admin/` |
 | Brand colors & fonts | `resources/css/app.css` (`@theme`) |
+| **All styles (source)** | `resources/css/app.css` |
+| **All scripts (source)** | `resources/js/` |
+| **Built CSS / JS / fonts** | `public/assets/` (`css/`, `js/`, `fonts/`), created by `npm run build` |
 
 ## Ideas for later
 
@@ -100,3 +103,9 @@ Phone, address and Facebook link come from `.env`:
 - An email or SMS alert to sales when a new inquiry arrives
 - A coverage-area checker (barangay list)
 - Online bill payment and a customer portal
+
+## Front-end rules
+
+- There's no inline CSS on the website: no `style=""` attributes and no `<style>` tags. All styling lives in `resources/css/app.css` and the Tailwind classes in the Vue templates.
+- Fonts are self-hosted (no Google Fonts), so every CSS, JS and font file is served from `public/assets/`.
+- The one exception is the inquiry **email** template (`resources/views/mail/`). Email apps such as Gmail and Outlook can't load stylesheet files, so its styles have to stay inline.
