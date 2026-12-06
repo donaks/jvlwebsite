@@ -15,7 +15,6 @@ defineProps({
 
 const page = usePage();
 const site = computed(() => page.props.site || {});
-const branch = computed(() => page.props.branch);
 const branches = computed(() => page.props.branches || []);
 const messenger = computed(() => page.props.settings?.messenger_url || '');
 const canPickLocation = computed(() => branches.value.length > 1 || branches.value.some((b) => b.coverage?.length));
@@ -28,7 +27,7 @@ const steps = [
     ['Enjoy, with 24/7 support', 'Upgrade anytime as your needs grow.'],
 ];
 const quickLinks = computed(() => [
-    { href: '/plans', title: 'Plans & prices', text: 'Home, Commercial, Business and DIA plans for your branch.' },
+    { href: '/plans', title: 'Plans & prices', text: 'Home, Commercial, Business and DIA plans and prices.' },
     ...(branches.value.length > 1 ? [{ href: '/branches', title: 'Branches', text: 'Find the branch nearest you, with maps and phone numbers.' }] : []),
     { href: '/support', title: 'Support', text: 'Internet slow or down? Basic troubleshooting and our 24/7 hotline.' },
     { href: '/contact', title: 'Contact & location', text: 'Visit our office, get directions, or follow us on Facebook.' },
@@ -42,7 +41,7 @@ const quickLinks = computed(() => [
     <section class="mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-5 py-14 md:gap-14 md:px-6 md:py-24">
         <div class="flex min-w-0 flex-[999_1_520px] flex-col gap-5 md:gap-6">
             <span class="text-sm font-semibold tracking-widest text-gold uppercase">
-                100% fiber optic<template v-if="branch"> · {{ branch.name }}</template>
+                100% fiber optic
             </span>
             <h1 class="text-4xl leading-[1.05] font-bold text-white md:text-7xl">Internet Sulit Deals for homes and businesses.</h1>
             <p class="max-w-2xl text-lg text-soft">Home fiber, commercial and business plans, and dedicated internet access — installed and supported by a local team.</p>
@@ -99,8 +98,8 @@ const quickLinks = computed(() => [
     <section v-if="featured.length" class="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-16 md:px-6 md:py-20">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
-                <span v-if="branch" class="text-sm font-semibold text-sky">{{ branch.name }} branch</span>
                 <h2 class="text-3xl font-bold text-white md:text-5xl">Popular plans</h2>
+                <p class="mt-2 text-soft">Fiber for homes and businesses. Availability depends on your area.</p>
             </div>
             <Link href="/plans" class="font-semibold text-gold hover:underline">See all plans →</Link>
         </div>

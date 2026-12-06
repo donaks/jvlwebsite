@@ -17,7 +17,8 @@ class SiteController extends Controller
     public function home(Request $request): Response
     {
         $branch = CurrentBranch::resolve($request);
-        $services = CurrentBranch::services($branch);
+        // Landing page is branch-neutral: featured plans and "starts at" use the whole catalog.
+        $services = CurrentBranch::services(null);
 
         $allPlans = $services->flatMap(fn ($s) => collect($s['plans'])->map(fn ($p) => $p + ['service' => $s['label'], 'audience' => $s['audience']]));
         $featured = $allPlans->where('is_popular', true)->values();
