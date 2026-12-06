@@ -25,22 +25,32 @@ watch(() => props.open, async (v) => {
 
 const hasAreas = computed(() => props.areas.some((b) => b.areas.length));
 
+// Every branch is always pickable by name; branches with coverage areas also list their barangays.
+const branchGroup = computed(() => {
+    const q = query.value.trim().toLowerCase();
+    return {
+        slug: '__branches',
+        name: props.areas.length > 1 ? 'Branches' : 'Branch',
+        items: props.areas
+            .filter((b) => !q || b.name.toLowerCase().includes(q))
+            .map((b) => ({ label: `${b.name} branch`, branch: b.slug, area: null, current: b.slug === props.currentSlug })),
+    };
+});
+
 const groups = computed(() => {
     const q = query.value.trim().toLowerCase();
-    if (!hasAreas.value) {
-        return [{ slug: null, name: 'Choose your branch', items: props.areas
-            .filter((b) => !q || b.name.toLowerCase().includes(q))
-            .map((b) => ({ label: b.name, branch: b.slug, area: null, current: b.slug === props.currentSlug })) }];
-    }
-    return props.areas
+    const areaGroups = props.areas
         .map((b) => ({
             slug: b.slug,
-            name: `${b.name} branch`,
+            name: `${b.name} branch · barangays`,
             items: b.areas
                 .filter((a) => !q || a.toLowerCase().includes(q))
                 .map((a) => ({ label: a, branch: b.slug, area: a, current: false })),
         }))
         .filter((g) => g.items.length);
+    // While typing, show matching barangays first; otherwise branches first.
+    const list = q ? [...areaGroups, branchGroup.value] : [branchGroup.value, ...areaGroups];
+    return list.filter((g) => g.items.length);
 });
 
 const noMatches = computed(() => groups.value.every((g) => !g.items.length));

@@ -240,9 +240,14 @@ const steps = [
         <!-- Plans -->
         <section id="plans" class="mx-auto flex max-w-7xl scroll-mt-4 flex-col gap-6 px-5 py-16 md:gap-8 md:px-6 md:py-20">
             <div class="flex flex-col gap-2">
-                <span v-if="branch" class="text-sm font-semibold text-[#A9C6FF]">
-                    {{ branch.name }} branch<template v-if="area"> · {{ area }} · fiber available</template>
-                </span>
+                <div v-if="branch" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="text-sm font-semibold text-[#A9C6FF]">
+                        {{ branch.name }} branch<template v-if="area"> · {{ area }} · fiber available</template>
+                    </span>
+                    <button v-if="canPickLocation" type="button" class="text-sm font-semibold text-gold underline" @click="locationOpen = true">
+                        Change branch or area
+                    </button>
+                </div>
                 <h2 class="text-3xl font-bold text-white md:text-5xl">{{ area || branch ? 'Plans for your area' : 'Choose your plan' }}</h2>
                 <p class="text-soft md:text-lg">All plans are unlimited and run on 100% fiber optic.</p>
             </div>
