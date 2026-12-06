@@ -148,6 +148,21 @@ const fbFeedUrl = computed(() =>
     }).toString(),
 );
 
+// Support / troubleshooting
+const supportNumber = computed(() => site.value.support_number || '+639176332494');
+const supportDisplay = computed(() => {
+    const d = supportNumber.value.replace(/[^0-9]/g, '');
+    return d.startsWith('63') && d.length === 12 ? `+63 ${d.slice(2, 5)} ${d.slice(5, 8)} ${d.slice(8)}` : supportNumber.value;
+});
+const supportTel = computed(() => 'tel:' + supportNumber.value.replace(/[^0-9+]/g, ''));
+const viberHref = computed(() => 'viber://chat?number=' + encodeURIComponent(supportNumber.value.replace(/[^0-9+]/g, '')));
+const troubleshooting = [
+    { title: 'Check your connections', text: 'Make sure the fiber and power cables are firmly plugged in and the router’s lights are on.', icon: 'plug' },
+    { title: 'Restart your router', text: 'Unplug it for 30 seconds, plug it back in, and wait 2–3 minutes for it to fully restart.', icon: 'restart' },
+    { title: 'Run a speed test', text: 'Test on a device close to the router, and note the download and upload results.', icon: 'gauge' },
+    { title: 'Still a problem? Contact us', text: 'Call or Viber us with your speed test results. We’re here 24/7.', icon: 'phone' },
+];
+
 const perks = ['Free installation', '24/7 customer support', 'No hidden charges', 'Fast and reliable fiber'];
 const cardPerks = ['Free installation', 'No hidden charges', '24/7 support'];
 const steps = [
@@ -185,6 +200,7 @@ const steps = [
                     <a v-if="promotions.length" href="#promos" class="hover:text-white">Promos</a>
                     <a v-if="branches.length > 1" href="#branches" class="hover:text-white">Branches</a>
                     <a href="#how" class="hover:text-white">How it works</a>
+                    <a href="#support" class="hover:text-white">Support</a>
                     <a href="#location" class="hover:text-white">Location</a>
                 </nav>
                 <div class="flex items-center gap-2.5">
@@ -399,6 +415,53 @@ const steps = [
             </div>
         </section>
 
+        <!-- Support: basic troubleshooting -->
+        <section id="support" class="scroll-mt-4 border-y border-navy-700 bg-navy-850">
+            <div class="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-16 md:px-6 md:py-20">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div class="flex max-w-2xl flex-col gap-2">
+                        <span class="text-sm font-semibold tracking-widest text-gold uppercase">Already a customer?</span>
+                        <h2 class="text-3xl font-bold text-white md:text-5xl">Internet slow or down? Try these first.</h2>
+                        <p class="text-soft md:text-lg">Most connection problems are fixed in a few minutes with these basic steps.</p>
+                    </div>
+                    <div v-if="advisory" class="flex max-w-sm items-start gap-2 rounded-xl bg-gold/10 px-4 py-3 text-sm text-gold">
+                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="mt-0.5 shrink-0"><path d="M12 3l9 16H3z" /><path d="M12 10v4M12 17h.01" /></svg>
+                        <span><b>Current advisory:</b> {{ advisory }}</span>
+                    </div>
+                </div>
+
+                <ol class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <li
+                        v-for="(step, i) in troubleshooting"
+                        :key="step.title"
+                        class="flex flex-col gap-3 rounded-2xl p-6"
+                        :class="i === troubleshooting.length - 1 ? 'border-2 border-gold bg-navy-800' : 'border border-navy-600 bg-navy-950'"
+                    >
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl" :class="i === troubleshooting.length - 1 ? 'bg-gold text-ink' : 'bg-royal text-white'">
+                                <svg v-if="step.icon === 'plug'" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4" /></svg>
+                                <svg v-else-if="step.icon === 'restart'" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg>
+                                <svg v-else-if="step.icon === 'gauge'" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18a9 9 0 1 1 16 0" /><path d="M12 14l4-5" /><circle cx="12" cy="14" r="1.5" /></svg>
+                                <svg v-else aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+                            </span>
+                            <span class="text-sm font-semibold text-mute">Step {{ i + 1 }}</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">{{ step.title }}</h3>
+                        <p class="text-[15px] text-soft">{{ step.text }}</p>
+
+                        <a v-if="step.icon === 'gauge'" href="https://www.speedtest.net" target="_blank" rel="noopener" class="btn-sm mt-auto self-start">Open speed test ↗</a>
+                        <div v-if="step.icon === 'phone'" class="mt-auto flex flex-col gap-2">
+                            <span class="font-display text-xl font-bold text-gold">{{ supportDisplay }}</span>
+                            <div class="flex flex-wrap gap-2">
+                                <a :href="supportTel" class="btn-gold">Call</a>
+                                <a :href="viberHref" class="btn-ghost">Viber</a>
+                            </div>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
         <!-- Our branches -->
         <section v-if="branches.length > 1" id="branches" class="mx-auto flex max-w-7xl scroll-mt-4 flex-col gap-6 px-5 pb-16 md:px-6 md:pb-20">
             <div class="flex flex-col gap-2">
@@ -491,6 +554,7 @@ const steps = [
                 </span>
                 <div class="flex gap-5">
                     <a href="#plans" class="hover:text-white">Plans</a>
+                    <a href="#support" class="hover:text-white">Support</a>
                     <a href="/login" class="hover:text-white">Staff login</a>
                 </div>
             </div>
