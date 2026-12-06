@@ -13,7 +13,7 @@ const props = defineProps({
 });
 
 const editingId = ref(null);   // null = closed, 0 = new, >0 = editing that plan
-const form = useForm({ service_id: '', name: '', speed: '', price: '', is_active: true, sort_order: 0 });
+const form = useForm({ service_id: '', name: '', speed: '', price: '', good_for: '', is_active: true, is_popular: false, sort_order: 0 });
 
 const formTitle = computed(() => (editingId.value ? 'Edit plan' : 'Add plan'));
 
@@ -35,7 +35,9 @@ function openEdit(p) {
         name: p.name,
         speed: p.speed,
         price: p.price,
+        good_for: p.good_for ?? '',
         is_active: p.is_active,
+        is_popular: p.is_popular,
         sort_order: p.sort_order,
     });
     editingId.value = p.id;
@@ -111,10 +113,18 @@ function destroy(p) {
                     <span v-if="form.errors.price" class="text-red-300">{{ form.errors.price }}</span>
                 </label>
             </div>
+            <label class="field">Good for <span class="text-xs text-mute">One short line under the speed, e.g. “Online classes and HD streaming”</span>
+                <input v-model="form.good_for" class="input" maxlength="120" />
+                <span v-if="form.errors.good_for" class="text-red-300">{{ form.errors.good_for }}</span>
+            </label>
             <div class="flex flex-wrap items-center gap-6">
                 <label class="flex items-center gap-2.5 text-sm text-soft">
                     <input v-model="form.is_active" type="checkbox" class="h-4 w-4 accent-gold" />
                     Show on website
+                </label>
+                <label class="flex items-center gap-2.5 text-sm text-soft">
+                    <input v-model="form.is_popular" type="checkbox" class="h-4 w-4 accent-gold" />
+                    Mark as “Most popular”
                 </label>
                 <label class="flex items-center gap-2.5 text-sm text-soft">
                     Sort order
@@ -143,7 +153,10 @@ function destroy(p) {
                 <tbody>
                     <tr v-for="p in plans" :key="p.id" class="border-t border-navy-700">
                         <td class="px-4 py-3 text-mute">{{ p.service }}</td>
-                        <td class="px-4 py-3 font-semibold text-white">{{ p.name }}</td>
+                        <td class="px-4 py-3 font-semibold text-white">
+                            {{ p.name }}
+                            <span v-if="p.is_popular" class="ml-1.5 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">Popular</span>
+                        </td>
                         <td class="px-4 py-3">{{ p.speed }}</td>
                         <td class="px-4 py-3 font-mono">{{ peso(p.price) }}</td>
                         <td class="px-4 py-3 text-mute">{{ p.branches_count === branchTotal ? 'All' : p.branches_count + ' of ' + branchTotal }}</td>

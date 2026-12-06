@@ -12,6 +12,7 @@ const nav = [
     { href: '/admin/branches', label: 'Branches' },
     { href: '/admin/promotions', label: 'Promos' },
     { href: '/admin/inquiries', label: 'Inquiries' },
+    { href: '/admin/settings', label: 'Settings' },
 ];
 const isActive = (href) => page.url.startsWith(href);
 </script>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Branch;
 use App\Models\Plan;
 use App\Models\Promotion;
+use App\Models\Setting;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -37,10 +38,13 @@ class HomeController extends Controller
                 'name' => $s->name,
                 'label' => $s->short_label ?: $s->name,
                 'tagline' => $s->tagline,
+                'audience' => $s->audience ?: 'home',
                 'plans' => $s->plans->map(fn (Plan $p) => [
                     'id' => $p->id,
                     'name' => $p->name,
                     'speed' => $p->speed,
+                    'good_for' => $p->good_for,
+                    'is_popular' => $p->is_popular,
                     'price' => (float) $p->price,
                 ])->values(),
             ]);
@@ -62,6 +66,13 @@ class HomeController extends Controller
 
         return Inertia::render('Home', [
             'promotions' => $promotions,
+            'settings' => Setting::site(),
+            // Every live branch with its coverage areas, for the "Where's the installation?" picker
+            'areas' => $branches->map(fn (Branch $b) => [
+                'slug' => $b->slug,
+                'name' => $b->name,
+                'areas' => $b->coverageList(),
+            ])->values(),
             'services' => $services,
             'startingPlan' => $cheapest ? ['speed' => $cheapest['speed'], 'price' => $cheapest['price']] : null,
             'branches' => $branches->map(fn (Branch $b) => ['name' => $b->name, 'slug' => $b->slug])->values(),

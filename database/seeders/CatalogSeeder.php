@@ -24,6 +24,7 @@ class CatalogSeeder extends Seeder
         $catalog = [
             [
                 'name' => 'Residential Fiber',
+                'audience' => 'home',
                 'short_label' => 'Home',
                 'tagline' => 'Internet Sulit Deals for every home. Free installation, no hidden charges.',
                 'plans' => [
@@ -35,6 +36,7 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Commercial Plan (CPLAN)',
+                'audience' => 'business',
                 'short_label' => 'Commercial',
                 'tagline' => 'Reliable and unlimited. 100% fiber optic powered for your business growth.',
                 'plans' => [
@@ -45,6 +47,7 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Business Plan (BPLAN)',
+                'audience' => 'business',
                 'short_label' => 'Business',
                 'tagline' => 'Reliable and unlimited fiber with more headroom for growing teams.',
                 'plans' => [
@@ -55,6 +58,7 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Dedicated Internet Access (DIA)',
+                'audience' => 'business',
                 'short_label' => 'DIA',
                 'tagline' => 'Exclusive, stable, ultra-fast. Dedicated and symmetrical speed with 24/7 priority support.',
                 'plans' => [
@@ -67,6 +71,7 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'name' => 'Cable TV',
+                'audience' => 'home',
                 'short_label' => 'Cable TV',
                 'tagline' => 'JVL Star Cable TV for your home. Call 0917-633-2494 for channel packages and rates.',
                 'plans' => [],
@@ -79,12 +84,14 @@ class CatalogSeeder extends Seeder
                 'slug' => Service::uniqueSlug($item['name']),
                 'short_label' => $item['short_label'],
                 'tagline' => $item['tagline'],
+                'audience' => $item['audience'],
                 'is_visible' => true,
                 'sort_order' => $i + 1,
             ]);
 
             foreach ($item['plans'] as $j => [$name, $speed, $price]) {
                 $service->plans()->create([
+                    'is_popular' => $item['short_label'] === 'Home' && $speed === '100 Mbps',
                     'name' => $name,
                     'speed' => $speed,
                     'price' => $price,

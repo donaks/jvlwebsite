@@ -22,6 +22,7 @@ class ServiceController extends Controller
                 'name' => $s->name,
                 'short_label' => $s->short_label,
                 'tagline' => $s->tagline,
+                'audience' => $s->audience,
                 'is_visible' => $s->is_visible,
                 'sort_order' => $s->sort_order,
                 'plans_count' => $s->plans_count,
@@ -76,6 +77,7 @@ class ServiceController extends Controller
             'name' => ['required', 'string', 'max:80'],
             'short_label' => ['nullable', 'string', 'max:30'],
             'tagline' => ['nullable', 'string', 'max:255'],
+            'audience' => ['required', 'in:home,business'],
             'is_visible' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ]);

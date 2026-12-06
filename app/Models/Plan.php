@@ -12,8 +12,10 @@ class Plan extends Model
         'service_id',
         'name',
         'speed',
+        'good_for',
         'price',
         'is_active',
+        'is_popular',
         'sort_order',
     ];
 
@@ -22,6 +24,7 @@ class Plan extends Model
         return [
             'price' => 'decimal:2',
             'is_active' => 'boolean',
+            'is_popular' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

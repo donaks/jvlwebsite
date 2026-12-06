@@ -14,6 +14,7 @@ class Service extends Model
         'slug',
         'short_label',
         'tagline',
+        'audience',
         'is_visible',
         'sort_order',
     ];

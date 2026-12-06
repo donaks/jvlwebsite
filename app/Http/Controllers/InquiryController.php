@@ -22,10 +22,12 @@ class InquiryController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:30'],
             'email' => ['nullable', 'email', 'max:150'],
-            'address' => ['required', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:255'],
             'plan_id' => ['nullable', 'integer', 'exists:plans,id'],
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $data['address'] = $data['address'] ?? 'Not given — confirm on call';
 
         $inquiry = Inquiry::create($data + ['status' => 'new']);
 

@@ -8,7 +8,7 @@ defineProps({
 });
 
 const editingId = ref(null);   // null = closed, 0 = new, >0 = editing
-const form = useForm({ name: '', short_label: '', tagline: '', is_visible: true, sort_order: 0 });
+const form = useForm({ name: '', short_label: '', tagline: '', audience: 'home', is_visible: true, sort_order: 0 });
 const formTitle = computed(() => (editingId.value ? 'Edit service' : 'Add service'));
 
 function openNew() {
@@ -23,6 +23,7 @@ function openEdit(s) {
         name: s.name,
         short_label: s.short_label ?? '',
         tagline: s.tagline ?? '',
+        audience: s.audience ?? 'home',
         is_visible: s.is_visible,
         sort_order: s.sort_order,
     });
@@ -73,6 +74,12 @@ function destroy(s) {
                     <span v-if="form.errors.short_label" class="text-red-300">{{ form.errors.short_label }}</span>
                 </label>
             </div>
+            <label class="field sm:max-w-xs">Show under
+                <select v-model="form.audience" class="input">
+                    <option value="home">For Home</option>
+                    <option value="business">For Business</option>
+                </select>
+            </label>
             <label class="field">Short description
                 <input v-model="form.tagline" class="input" />
                 <span v-if="form.errors.tagline" class="text-red-300">{{ form.errors.tagline }}</span>
@@ -103,7 +110,7 @@ function destroy(s) {
                     >{{ s.is_visible ? 'Live' : 'Hidden' }}</span>
                 </div>
                 <p class="text-sm text-soft">{{ s.tagline }}</p>
-                <p class="text-xs text-mute">Tab: {{ s.short_label || s.name }} · {{ s.plans_count }} {{ s.plans_count === 1 ? 'plan' : 'plans' }}</p>
+                <p class="text-xs text-mute">{{ s.audience === 'business' ? 'For Business' : 'For Home' }} · Tab: {{ s.short_label || s.name }} · {{ s.plans_count }} {{ s.plans_count === 1 ? 'plan' : 'plans' }}</p>
                 <div class="mt-1 flex gap-1.5">
                     <button type="button" class="btn-sm" @click="openEdit(s)">Edit</button>
                     <button type="button" class="btn-sm" @click="toggle(s)">{{ s.is_visible ? 'Hide' : 'Show' }}</button>
