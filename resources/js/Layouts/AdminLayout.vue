@@ -10,6 +10,7 @@ const nav = [
     { href: '/admin/plans', label: 'Products & plans' },
     { href: '/admin/services', label: 'Services' },
     { href: '/admin/branches', label: 'Branches' },
+    { href: '/admin/promotions', label: 'Promos' },
     { href: '/admin/inquiries', label: 'Inquiries' },
 ];
 const isActive = (href) => page.url.startsWith(href);

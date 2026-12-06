@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Branch;
 use App\Models\Plan;
+use App\Models\Promotion;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -46,7 +47,21 @@ class HomeController extends Controller
 
         $cheapest = $services->flatMap(fn ($s) => $s['plans'])->sortBy('price')->first();
 
+        $promotions = Promotion::where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('branch_id')->when($branch, fn ($q) => $q->orWhere('branch_id', $branch->id)))
+            ->orderBy('sort_order')
+            ->latest('id')
+            ->get()
+            ->map(fn (Promotion $p) => [
+                'id' => $p->id,
+                'title' => $p->title,
+                'caption' => $p->caption,
+                'link_url' => $p->link_url,
+                'image_url' => $p->imageUrl(),
+            ]);
+
         return Inertia::render('Home', [
+            'promotions' => $promotions,
             'services' => $services,
             'startingPlan' => $cheapest ? ['speed' => $cheapest['speed'], 'price' => $cheapest['price']] : null,
             'branches' => $branches->map(fn (Branch $b) => ['name' => $b->name, 'slug' => $b->slug])->values(),

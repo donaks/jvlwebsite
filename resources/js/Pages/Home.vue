@@ -8,6 +8,7 @@ const props = defineProps({
     startingPlan: { type: Object, default: null },
     branches: { type: Array, default: () => [] },
     branch: { type: Object, default: null },
+    promotions: { type: Array, default: () => [] },
 });
 
 const page = usePage();
@@ -54,6 +55,20 @@ function submit() {
         onSuccess: () => form.reset(),
     });
 }
+
+// Facebook's official Page Plugin: shows the latest posts from the page, updated automatically.
+const fbFeedUrl = computed(() =>
+    'https://www.facebook.com/plugins/page.php?' + new URLSearchParams({
+        href: site.value.facebook,
+        tabs: 'timeline',
+        width: '500',
+        height: '640',
+        small_header: 'true',
+        adapt_container_width: 'true',
+        hide_cover: 'false',
+        show_facepile: 'false',
+    }).toString(),
+);
 
 const perks = ['Free installation', '24/7 customer support', 'No hidden charges', 'Fast and reliable fiber'];
 const steps = [
@@ -137,6 +152,33 @@ const steps = [
                 {{ perk }}
             </li>
         </ul>
+    </section>
+
+    <!-- Promos (uploaded in Admin → Promos) -->
+    <section v-if="promotions.length" id="promos" class="mx-auto flex max-w-7xl flex-col gap-6 px-6 pt-20">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 class="text-4xl font-bold text-white md:text-5xl">Latest promos</h2>
+            <a :href="site.facebook" target="_blank" rel="noopener" class="font-semibold text-gold hover:underline">More on Facebook →</a>
+        </div>
+        <div class="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4">
+            <component
+                :is="p.link_url ? 'a' : 'div'"
+                v-for="p in promotions"
+                :key="p.id"
+                :href="p.link_url || undefined"
+                :target="p.link_url ? '_blank' : undefined"
+                :rel="p.link_url ? 'noopener' : undefined"
+                class="card flex w-72 shrink-0 snap-start flex-col overflow-hidden transition hover:border-gold sm:w-80"
+            >
+                <div class="flex aspect-[4/5] items-center justify-center bg-navy-950">
+                    <img :src="p.image_url" :alt="p.title" class="h-full w-full object-contain" loading="lazy" />
+                </div>
+                <div class="flex flex-col gap-1 p-4">
+                    <h3 class="text-lg font-bold text-white">{{ p.title }}</h3>
+                    <p v-if="p.caption" class="text-sm text-soft">{{ p.caption }}</p>
+                </div>
+            </component>
+        </div>
     </section>
 
     <!-- Plans -->
@@ -229,6 +271,29 @@ const steps = [
                 <p class="text-[15px] text-soft">{{ text }}</p>
             </li>
         </ol>
+    </section>
+
+    <!-- Facebook feed -->
+    <section id="facebook" class="mx-auto flex max-w-7xl flex-wrap items-center gap-10 px-6 pb-20">
+        <div class="flex flex-[1_1_320px] flex-col gap-4">
+            <h2 class="text-4xl font-bold text-white">Follow us on Facebook</h2>
+            <p class="text-lg text-soft">Promos, service advisories and announcements are posted first on our Facebook page.</p>
+            <a :href="site.facebook" target="_blank" rel="noopener" class="btn-gold self-start">Like &amp; follow our page</a>
+        </div>
+        <div class="w-full max-w-[500px] flex-[1_1_340px] overflow-hidden rounded-2xl bg-white">
+            <iframe
+                :src="fbFeedUrl"
+                title="JVL Star Cable TV Facebook posts"
+                width="500"
+                height="640"
+                style="border: none; overflow: hidden; width: 100%"
+                scrolling="no"
+                frameborder="0"
+                allowfullscreen="true"
+                loading="lazy"
+                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+            ></iframe>
+        </div>
     </section>
 
     <!-- Inquiry form + contact -->

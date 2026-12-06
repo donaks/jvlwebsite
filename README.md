@@ -11,6 +11,7 @@ Laravel 12 · Inertia.js 2 · Vue 3 · Tailwind CSS 4
 - **Products & plans**: add, edit, hide/show and delete plans, and filter them by service
 - **Services**: add, edit, hide/show and delete service tabs. A service that still has plans can't be deleted.
 - **Branches**: add each branch with its own phone, address and coverage areas, and tick which services and plans it offers. Prices are the same at every branch.
+- **Promos**: upload flyers and banners (for example from your Facebook posts) to show on the home page. Each promo can show at all branches or at one branch, and can link to the Facebook post.
 - **Inquiries**: see website leads by branch and set each one's status (new → contacted → scheduled → installed → closed)
 
 Visitors pick their branch at the top of the website. Plans, phone, address and coverage then switch to that branch, and the site remembers the choice. Each branch also has a shareable link, `/?branch=<slug>`.
@@ -32,6 +33,7 @@ composer install
 cp .env.example .env              # Windows: copy .env.example .env
 php artisan key:generate
 php artisan migrate --seed        # answer "yes" to create the SQLite database
+php artisan storage:link          # makes uploaded promo images viewable
 npm install
 npm run build                     # or `npm run dev` while editing
 php artisan serve
@@ -63,6 +65,7 @@ If `ADMIN_PASSWORD` is empty, it generates a random password and prints it once 
    composer install --no-dev --optimize-autoloader
    php artisan key:generate        # first deploy only
    php artisan migrate --seed --force
+   php artisan storage:link        # once, so uploaded promo images show
    npm ci && npm run build         # or build locally and upload public/build
    php artisan config:cache && php artisan route:cache && php artisan view:cache
    ```
