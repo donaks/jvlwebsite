@@ -7,12 +7,16 @@ use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
 // Public website
-Route::get('/', HomeController::class)->name('home');
+Route::get('/', [SiteController::class, 'home'])->name('home');
+Route::get('/plans', [SiteController::class, 'plans'])->name('plans');
+Route::get('/branches', [SiteController::class, 'branches'])->name('branches');
+Route::get('/support', [SiteController::class, 'support'])->name('support');
+Route::get('/contact', [SiteController::class, 'contact'])->name('contact');
 Route::post('/inquiries', [InquiryController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('inquiries.store');

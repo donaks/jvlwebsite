@@ -2,7 +2,7 @@
 
 Laravel 12 · Inertia.js 2 · Vue 3 · Tailwind CSS 4
 
-**Public website** (`/`)
+**Public website** (separate pages: `/` Home · `/plans` · `/branches` · `/support` · `/contact`)
 - Plans grouped into service tabs: Home, Commercial (CPLAN), Business (BPLAN), DIA, Cable TV
 - "Plans start at" box, which shows the cheapest live plan
 - "Get this plan" inquiry form, which saves customer leads to the database
