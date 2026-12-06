@@ -49,7 +49,7 @@ const cardPerks = ['Free installation', 'No hidden charges', '24/7 support'];
                 <span class="text-sm font-semibold text-sky">
                     {{ branch.name }} branch<template v-if="ui.area"> · {{ ui.area }} · fiber available</template>
                 </span>
-                <Link v-if="branches.length > 1" href="/branches" class="text-sm font-semibold text-gold underline">Change branch</Link>
+                <Link v-if="branches.length > 1" href="/branches?return=plans" class="text-sm font-semibold text-gold underline">Change branch</Link>
                 <button v-if="hasAreas" type="button" class="text-sm font-semibold text-gold underline" @click="openLocation()">
                     {{ ui.area ? 'Change barangay' : 'Check my barangay' }}
                 </button>

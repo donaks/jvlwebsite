@@ -1,5 +1,5 @@
 <script setup>
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import SiteLayout from '../../Layouts/SiteLayout.vue';
 import { switchBranch } from '../../stores/site';
@@ -19,6 +19,16 @@ const cards = computed(() => (page.props.branches || []).map((b) => ({
         ? b.coverage.slice(0, 5).join(', ') + (b.coverage.length > 5 ? ` +${b.coverage.length - 5} more` : '')
         : '',
 })));
+// Opened from "Change branch" on Contact or Plans: pick a branch, then go straight back.
+const RETURN_PAGES = { contact: 'Contact', plans: 'Plans' };
+const returnTo = computed(() => {
+    const r = new URLSearchParams(page.url.split('?')[1] || '').get('return');
+    return RETURN_PAGES[r] ? r : null;
+});
+function selectAndReturn(slug) {
+    switchBranch(slug, null, { path: '/' + returnTo.value, preserveScroll: false });
+}
+
 const mapSrc = computed(() => (branch.value?.map_location ? mapEmbedUrl(branch.value.map_location) : null));
 </script>
 
@@ -26,8 +36,13 @@ const mapSrc = computed(() => (branch.value?.map_location ? mapEmbedUrl(branch.v
     <Head title="Branches" />
 
     <section class="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 md:px-6 md:py-16">
+        <div v-if="returnTo" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold bg-gold/10 px-4 py-3">
+            <p class="font-semibold text-gold">Choose a branch to continue to {{ RETURN_PAGES[returnTo] }}.</p>
+            <Link :href="'/' + returnTo" class="text-sm font-semibold text-soft underline">Cancel</Link>
+        </div>
+
         <div class="flex max-w-2xl flex-col gap-2">
-            <h1 class="text-4xl font-bold text-white md:text-6xl">Our branches</h1>
+            <h1 class="text-4xl font-bold text-white md:text-6xl">{{ returnTo ? 'Choose your branch' : 'Our branches' }}</h1>
             <p class="text-soft md:text-lg">Choose the branch nearest you. Its plans, phone number and map are used across the website.</p>
         </div>
 
@@ -51,7 +66,12 @@ const mapSrc = computed(() => (branch.value?.map_location ? mapEmbedUrl(branch.v
                     {{ b.phone }}
                 </a>
                 <p v-if="b.coverageText" class="text-xs text-mute">Serving: {{ b.coverageText }}</p>
-                <div class="mt-auto flex flex-wrap gap-2 pt-2">
+                <div v-if="returnTo" class="mt-auto pt-2">
+                    <button type="button" class="btn-gold w-full" @click="selectAndReturn(b.slug)">
+                        {{ b.current ? 'Keep this branch' : 'Select this branch' }}
+                    </button>
+                </div>
+                <div v-else class="mt-auto flex flex-wrap gap-2 pt-2">
                     <button type="button" :class="b.current ? 'btn-gold' : 'btn-ghost'" @click="switchBranch(b.slug, null, { path: '/plans', preserveScroll: false })">See plans</button>
                     <button v-if="!b.current" type="button" class="btn-ghost" @click="switchBranch(b.slug)">Show on map</button>
                     <a v-if="b.directions" :href="b.directions" target="_blank" rel="noopener" class="btn-ghost">Directions</a>
@@ -59,7 +79,7 @@ const mapSrc = computed(() => (branch.value?.map_location ? mapEmbedUrl(branch.v
             </article>
         </div>
 
-        <div v-if="branch && mapSrc" class="card flex flex-wrap overflow-hidden">
+        <div v-if="branch && mapSrc && !returnTo" class="card flex flex-wrap overflow-hidden">
             <div class="flex flex-[1_1_280px] flex-col gap-3 p-7">
                 <span class="text-sm font-semibold tracking-widest text-gold uppercase">On the map</span>
                 <h2 class="text-2xl font-bold text-white">{{ branch.name }} office</h2>

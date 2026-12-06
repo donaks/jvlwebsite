@@ -43,7 +43,7 @@ const fbFeedUrl = computed(() =>
                 <h1 class="text-4xl font-bold text-white md:text-6xl">Contact &amp; location</h1>
                 <p class="text-soft md:text-lg">Visit, call or message us. We'll get back to you as soon as we can.</p>
                 <p v-if="branch && (page.props.branches || []).length > 1" class="text-sm text-sky">
-                    Showing the {{ branch.name }} office · <Link href="/branches" class="font-semibold text-gold underline">Change branch</Link>
+                    Showing the {{ branch.name }} office · <Link href="/branches?return=contact" class="font-semibold text-gold underline">Change branch</Link>
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">
