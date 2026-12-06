@@ -45,11 +45,8 @@ class HandleInertiaRequests extends Middleware
                 return $b ? CurrentBranch::present($b) : null;
             },
             'branchChosen' => $isAdmin ? false : fn () => CurrentBranch::chosen($request),
-            'planOptions' => $isAdmin ? [] : fn () => CurrentBranch::services(CurrentBranch::resolve($request))
-                ->flatMap(fn ($s) => collect($s['plans'])->map(fn ($p) => [
-                    'id' => $p['id'],
-                    'label' => $s['label'].' · '.$p['speed'].' — ₱'.number_format($p['price']).'/mo',
-                ]))->values(),
+            // All plans on the website; each branch above lists the plan_ids it offers.
+            'catalog' => $isAdmin ? [] : fn () => CurrentBranch::catalog(),
         ]);
     }
 }

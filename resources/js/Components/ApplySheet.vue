@@ -5,45 +5,101 @@ import { peso } from '../utils/format';
 
 /**
  * Quick apply / coverage request sheet.
- * mode "apply": plan is pre-filled (or picked here). mode "coverage": not-covered area request.
+ * The customer confirms their branch and barangay here, and we check
+ * that the chosen plan is offered at that branch.
  */
 const props = defineProps({
     open: { type: Boolean, default: false },
     mode: { type: String, default: 'apply' },          // apply | coverage
-    plan: { type: Object, default: null },             // { id, name, speed, price, service }
-    planOptions: { type: Array, default: () => [] },   // [{ id, label }]
-    branch: { type: Object, default: null },
-    area: { type: String, default: null },
+    plan: { type: Object, default: null },             // plan picked from a card (optional)
+    catalog: { type: Array, default: () => [] },       // every plan: [{ id, service, speed, price }]
+    branches: { type: Array, default: () => [] },      // [{ id, slug, name, coverage: [], plan_ids: [] }]
+    branch: { type: Object, default: null },           // branch the site is showing
+    area: { type: String, default: null },             // barangay picked earlier, if any
     areaHint: { type: String, default: '' },
     messengerUrl: { type: String, default: '' },
 });
 const emit = defineEmits(['close']);
 
+const OTHER = '__other';
 const done = ref(false);
-const form = useForm({ name: '', phone: '', landmark: '', plan_id: '' });
-
-watch(() => props.open, (v) => {
-    if (v) {
-        done.value = false;
-        form.clearErrors();
-        form.plan_id = props.plan?.id ?? '';
-        form.landmark = props.mode === 'coverage' ? props.areaHint : '';
-    }
-});
+const form = useForm({ name: '', phone: '', landmark: '', plan_id: '', branch_slug: '', barangay: '', barangay_other: '' });
 
 const isCoverage = computed(() => props.mode === 'coverage');
 const title = computed(() => (isCoverage.value ? 'Request coverage' : 'Apply in 30 seconds'));
 
+const selectedBranch = computed(() => props.branches.find((b) => b.slug === form.branch_slug) ?? null);
+const selectedPlan = computed(() => props.catalog.find((p) => p.id === Number(form.plan_id)) ?? null);
+const offers = (b, planId) => !!b && (b.plan_ids || []).includes(Number(planId));
+
+// Branches that offer the chosen plan (for the "available at" hint)
+const branchesWithPlan = computed(() => (selectedPlan.value ? props.branches.filter((b) => offers(b, selectedPlan.value.id)) : []));
+const planUnavailable = computed(() => !isCoverage.value && selectedPlan.value && selectedBranch.value && !offers(selectedBranch.value, selectedPlan.value.id));
+
+// Plans offered at the chosen branch (for the plan dropdown)
+const plansAtBranch = computed(() => {
+    const ids = selectedBranch.value?.plan_ids;
+    const list = ids ? props.catalog.filter((p) => ids.includes(p.id)) : props.catalog;
+    return list.map((p) => ({ id: p.id, label: `${p.service} · ${p.speed} — ${peso(p.price, false)}/mo` }));
+});
+
+// Barangays of the chosen branch
+const barangays = computed(() => selectedBranch.value?.coverage || []);
+const barangayText = computed(() => {
+    if (form.barangay && form.barangay !== OTHER) return form.barangay;
+    return form.barangay_other.trim();
+});
+
+watch(() => props.open, (v) => {
+    if (!v) return;
+    done.value = false;
+    form.clearErrors();
+    form.name = form.name || '';
+    form.plan_id = props.plan?.id ?? '';
+    form.landmark = '';
+    form.barangay_other = isCoverage.value ? props.areaHint : '';
+
+    // Default branch: the one the site is showing, unless it doesn't offer the chosen plan
+    let start = props.branch?.slug ?? props.branches[0]?.slug ?? '';
+    if (props.plan && !offers(props.branches.find((b) => b.slug === start), props.plan.id)) {
+        start = props.branches.find((b) => offers(b, props.plan.id))?.slug ?? start;
+    }
+    form.branch_slug = start;
+    setDefaultBarangay();
+});
+
+function setDefaultBarangay() {
+    const list = barangays.value;
+    if (props.area && list.includes(props.area) && form.branch_slug === props.branch?.slug) form.barangay = props.area;
+    else form.barangay = list.length ? '' : OTHER;
+}
+
+function chooseBranch(slug) {
+    form.branch_slug = slug;
+    setDefaultBarangay();
+}
+
+watch(() => form.branch_slug, () => {
+    // Keep the plan dropdown valid when no specific plan card was used
+    if (!props.plan && form.plan_id && !offers(selectedBranch.value, form.plan_id)) form.plan_id = '';
+});
+
+const canSubmit = computed(() => !form.processing && !planUnavailable.value && (!isCoverage.value || barangayText.value || form.landmark));
+
 function submit() {
+    if (!canSubmit.value) return;
     form.transform((d) => {
-        const address = [d.landmark, props.area, props.branch?.name].filter(Boolean).join(', ') || null;
+        const b = selectedBranch.value;
+        const address = [d.landmark, barangayText.value, b?.name].filter(Boolean).join(', ') || null;
         return {
             name: d.name,
             phone: d.phone,
             address,
             plan_id: isCoverage.value ? null : (d.plan_id || null),
-            branch_id: props.branch?.id ?? null,
-            message: isCoverage.value ? 'Coverage request: area not listed on the website.' : null,
+            branch_id: b?.id ?? null,
+            message: isCoverage.value
+                ? 'Coverage request: area not listed on the website.'
+                : (form.barangay === OTHER && barangayText.value ? `Barangay not in the coverage list: ${barangayText.value}` : null),
         };
     }).post('/inquiries', {
         preserveScroll: true,
@@ -88,24 +144,85 @@ function submit() {
                     </template>
 
                     <form v-else class="flex flex-col gap-4" @submit.prevent="submit">
-                        <!-- Plan summary / picker -->
-                        <div v-if="!isCoverage && plan" class="flex items-center justify-between gap-3 rounded-2xl bg-royal px-4 py-3.5">
-                            <div>
-                                <div class="text-xs font-semibold text-sky">YOUR PLAN</div>
-                                <div class="font-bold text-white">{{ plan.service }} · {{ plan.speed }}</div>
-                                <div class="text-sm text-pale">
-                                    {{ branch ? branch.name + ' branch' : '' }}<template v-if="area"> · {{ area }}</template>
+                        <!-- 1. Where -->
+                        <fieldset class="flex flex-col gap-3">
+                            <legend class="mb-2 text-sm font-semibold text-white">Where will we install?</legend>
+
+                            <div v-if="branches.length > 1" class="flex flex-col gap-1.5">
+                                <span class="text-sm text-soft">Branch</span>
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <button
+                                        v-for="b in branches"
+                                        :key="b.slug"
+                                        type="button"
+                                        class="flex min-h-12 items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition"
+                                        :class="b.slug === form.branch_slug ? 'border-gold bg-royal text-white' : 'border-navy-600 bg-navy-950 text-soft hover:border-navy-500'"
+                                        :aria-pressed="b.slug === form.branch_slug"
+                                        @click="chooseBranch(b.slug)"
+                                    >
+                                        <span class="flex-1">
+                                            <span class="block font-semibold">{{ b.name }}</span>
+                                            <span v-if="!isCoverage && selectedPlan" class="block text-xs" :class="offers(b, selectedPlan.id) ? 'text-emerald-300' : 'text-mute'">
+                                                {{ offers(b, selectedPlan.id) ? '✓ Plan available' : 'Plan not offered here' }}
+                                            </span>
+                                        </span>
+                                    </button>
                                 </div>
                             </div>
-                            <div class="text-right text-lg font-bold text-gold">{{ peso(plan.price, false) }}<span class="block text-xs font-medium text-pale">per month</span></div>
-                        </div>
-                        <label v-else-if="!isCoverage" class="field">Plan
-                            <select v-model="form.plan_id" class="input">
-                                <option value="">Not sure yet, help me choose</option>
-                                <option v-for="o in planOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
-                            </select>
-                        </label>
 
+                            <label v-if="barangays.length" class="field">Barangay
+                                <select v-model="form.barangay" class="input" :required="!isCoverage">
+                                    <option value="" disabled>Choose your barangay</option>
+                                    <option v-for="a in barangays" :key="a" :value="a">{{ a }}</option>
+                                    <option :value="OTHER">Other / not on this list</option>
+                                </select>
+                            </label>
+                            <label v-if="!barangays.length || form.barangay === OTHER" class="field">
+                                {{ barangays.length ? 'Type your barangay' : 'Barangay / town' }}
+                                <input v-model="form.barangay_other" class="input" placeholder="e.g. Barangay ___, Tacurong" :required="isCoverage && !form.landmark" />
+                            </label>
+                            <p v-if="!isCoverage && barangays.length && form.barangay === OTHER" class="rounded-lg bg-navy-950 px-3 py-2 text-xs text-soft">
+                                Your area isn't on our coverage list yet. Send this anyway and we'll check if we can reach you.
+                            </p>
+                        </fieldset>
+
+                        <!-- 2. Plan -->
+                        <template v-if="!isCoverage">
+                            <div v-if="plan && selectedPlan" class="flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5" :class="planUnavailable ? 'bg-navy-950 ring-1 ring-red-400/60' : 'bg-royal'">
+                                <div>
+                                    <div class="text-xs font-semibold text-sky">YOUR PLAN</div>
+                                    <div class="font-bold text-white">{{ selectedPlan.service }} · {{ selectedPlan.speed }}</div>
+                                </div>
+                                <div class="text-right text-lg font-bold text-gold">{{ peso(selectedPlan.price, false) }}<span class="block text-xs font-medium text-pale">per month</span></div>
+                            </div>
+
+                            <!-- Not offered at this branch -->
+                            <div v-if="planUnavailable" role="alert" class="flex flex-col gap-3 rounded-xl bg-red-950 px-4 py-3.5 text-sm text-red-200">
+                                <p>
+                                    <b class="text-white">{{ selectedPlan.service }} {{ selectedPlan.speed }}</b> isn't offered at the
+                                    <b class="text-white">{{ selectedBranch.name }}</b> branch.
+                                </p>
+                                <div v-if="branchesWithPlan.length" class="flex flex-wrap items-center gap-2">
+                                    <span>Available at:</span>
+                                    <button v-for="b in branchesWithPlan" :key="b.slug" type="button" class="btn-sm" @click="chooseBranch(b.slug)">{{ b.name }}</button>
+                                </div>
+                                <label v-if="plansAtBranch.length" class="field text-red-100">Or choose a plan offered in {{ selectedBranch.name }}
+                                    <select v-model="form.plan_id" class="input">
+                                        <option v-for="o in plansAtBranch" :key="o.id" :value="o.id">{{ o.label }}</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <label v-if="!plan" class="field">Plan
+                                <select v-model="form.plan_id" class="input">
+                                    <option value="">Not sure yet, help me choose</option>
+                                    <option v-for="o in plansAtBranch" :key="o.id" :value="o.id">{{ o.label }}</option>
+                                </select>
+                                <span v-if="selectedBranch && branches.length > 1" class="text-xs text-mute">Showing plans offered in {{ selectedBranch.name }}.</span>
+                            </label>
+                        </template>
+
+                        <!-- 3. Contact -->
                         <label class="field">Your name
                             <input v-model="form.name" class="input" autocomplete="name" required />
                             <span v-if="form.errors.name" class="text-red-300">{{ form.errors.name }}</span>
@@ -114,14 +231,12 @@ function submit() {
                             <input v-model="form.phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" required />
                             <span v-if="form.errors.phone" class="text-red-300">{{ form.errors.phone }}</span>
                         </label>
-                        <label class="field">
-                            {{ isCoverage ? 'Your barangay / address' : 'Street or landmark' }}
-                            <span v-if="!isCoverage" class="text-xs text-mute">Optional, helps our technician find you</span>
-                            <input v-model="form.landmark" class="input" :required="isCoverage" :placeholder="isCoverage ? 'e.g. Purok 3, Barangay ___' : 'e.g. near the barangay hall'" />
+                        <label class="field">Street or landmark <span class="text-xs text-mute">Optional, helps our technician find you</span>
+                            <input v-model="form.landmark" class="input" placeholder="e.g. Purok 3, near the barangay hall" />
                             <span v-if="form.errors.address" class="text-red-300">{{ form.errors.address }}</span>
                         </label>
 
-                        <button type="submit" class="btn-gold text-base" :disabled="form.processing">
+                        <button type="submit" class="btn-gold text-base" :disabled="!canSubmit">
                             {{ form.processing ? 'Sending…' : isCoverage ? 'Send request' : 'Send application' }}
                         </button>
                         <p v-if="!isCoverage" class="text-center text-sm text-soft">

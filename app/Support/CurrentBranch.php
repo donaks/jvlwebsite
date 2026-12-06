@@ -51,9 +51,38 @@ class CurrentBranch
         return (bool) $request->session()->get('branch');
     }
 
+    /** @var array<int, array<int,int>> */
+    private static array $planIdsByBranch = [];
+
+    /**
+     * IDs of the plans a branch actually offers on the website
+     * (plan active, its service visible and offered at the branch).
+     */
+    public static function planIds(Branch $b): array
+    {
+        return self::$planIdsByBranch[$b->id] ??= self::services($b)
+            ->flatMap(fn ($s) => collect($s['plans'])->pluck('id'))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Every plan shown anywhere on the website, for the Apply form.
+     */
+    public static function catalog(): Collection
+    {
+        return self::services(null)->flatMap(fn ($s) => collect($s['plans'])->map(fn ($p) => [
+            'id' => $p['id'],
+            'service' => $s['label'],
+            'speed' => $p['speed'],
+            'price' => $p['price'],
+        ]))->values();
+    }
+
     public static function present(Branch $b): array
     {
         return [
+            'plan_ids' => self::planIds($b),
             'id' => $b->id,
             'name' => $b->name,
             'slug' => $b->slug,
