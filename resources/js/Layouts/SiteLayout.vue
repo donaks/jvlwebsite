@@ -79,8 +79,8 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
                         v-for="item in nav"
                         :key="item.href"
                         :href="item.href"
-                        class="rounded-lg px-3.5 py-2 text-[15px] font-semibold transition"
-                        :class="item.match(page.url) ? 'bg-navy-700 text-white' : 'text-soft hover:text-white'"
+                        class="nav-link"
+                        :class="item.match(page.url) ? 'bg-royal text-white' : 'text-soft hover:bg-navy-800 hover:text-white'"
                         :aria-current="item.match(page.url) ? 'page' : undefined"
                     >{{ item.label }}</Link>
                 </nav>
@@ -107,7 +107,7 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
                     v-for="item in nav"
                     :key="item.href"
                     :href="item.href"
-                    class="flex min-h-12 items-center justify-between border-b border-navy-800 text-base font-semibold"
+                    class="flex min-h-12 items-center justify-between border-b border-navy-800 font-brand text-lg font-bold tracking-wide"
                     :class="item.match(page.url) ? 'text-gold' : 'text-white'"
                 >
                     {{ item.label }}
@@ -127,7 +127,7 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
                     <img src="/images/logo-mark.png" alt="" width="86" height="56" class="h-14 w-auto rounded-lg" />
                     © {{ new Date().getFullYear() }} JVL Star Cable TV, Inc.
                 </span>
-                <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2">
+                <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 font-brand font-semibold tracking-wide">
                     <Link v-for="item in nav" :key="item.href" :href="item.href" class="hover:text-white">{{ item.label }}</Link>
                     <a :href="site.facebook" target="_blank" rel="noopener" class="hover:text-white">Facebook</a>
                     <a href="/login" class="hover:text-white">Staff login</a>
