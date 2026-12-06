@@ -68,6 +68,29 @@ onMounted(() => {
 
 const locationLabel = computed(() => area.value || props.branch?.name || 'Choose location');
 
+// Branch tabs / cards
+function goBranch(slug, scrollTo = null) {
+    if (slug === props.branch?.slug) {
+        if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth' });
+        return;
+    }
+    save({ branch: slug, area: null, skipped: false });
+    area.value = null;
+    router.get('/', { branch: slug }, {
+        preserveScroll: true,
+        onSuccess: () => { if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView({ behavior: 'smooth' }); },
+    });
+}
+const branchCards = computed(() => props.branches.map((b) => ({
+    ...b,
+    current: b.slug === props.branch?.slug,
+    tel: telHref(b.phone),
+    directions: b.map_location ? mapDirectionsUrl(b.map_location) : null,
+    coverageText: b.coverage.length
+        ? b.coverage.slice(0, 4).join(', ') + (b.coverage.length > 4 ? ` +${b.coverage.length - 4} more` : '')
+        : '',
+})));
+
 /* ---------- Plans: For Home / For Business ---------- */
 const audiences = computed(() => {
     const present = new Set(props.services.map((s) => s.audience || 'home'));
@@ -160,6 +183,7 @@ const steps = [
                 <nav class="hidden flex-wrap gap-7 text-[15px] font-medium text-slate-200 lg:flex">
                     <a href="#plans" class="hover:text-white">Plans</a>
                     <a v-if="promotions.length" href="#promos" class="hover:text-white">Promos</a>
+                    <a v-if="branches.length > 1" href="#branches" class="hover:text-white">Branches</a>
                     <a href="#how" class="hover:text-white">How it works</a>
                     <a href="#location" class="hover:text-white">Location</a>
                 </nav>
@@ -239,6 +263,24 @@ const steps = [
 
         <!-- Plans -->
         <section id="plans" class="mx-auto flex max-w-7xl scroll-mt-4 flex-col gap-6 px-5 py-16 md:gap-8 md:px-6 md:py-20">
+            <!-- Branch tabs -->
+            <div v-if="branches.length > 1" class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+                <div role="tablist" aria-label="Branches" class="flex w-max gap-2 border-b border-navy-700">
+                    <button
+                        v-for="b in branchCards"
+                        :key="b.slug"
+                        type="button"
+                        role="tab"
+                        :aria-selected="b.current"
+                        class="-mb-px flex min-h-12 items-center gap-2 border-b-2 px-4 font-semibold whitespace-nowrap transition"
+                        :class="b.current ? 'border-gold text-white' : 'border-transparent text-mute hover:text-white'"
+                        @click="goBranch(b.slug)"
+                    >
+                        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" :stroke="b.current ? '#FFC23D' : 'currentColor'" stroke-width="2.2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                        {{ b.name }}
+                    </button>
+                </div>
+            </div>
             <div class="flex flex-col gap-2">
                 <div v-if="branch" class="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span class="text-sm font-semibold text-[#A9C6FF]">
@@ -354,6 +396,40 @@ const steps = [
             <div class="flex flex-wrap gap-3">
                 <button type="button" class="btn-gold" @click="apply()">Apply now</button>
                 <a v-if="messenger" :href="messenger" target="_blank" rel="noopener" class="btn-ghost">Message us</a>
+            </div>
+        </section>
+
+        <!-- Our branches -->
+        <section v-if="branches.length > 1" id="branches" class="mx-auto flex max-w-7xl scroll-mt-4 flex-col gap-6 px-5 pb-16 md:px-6 md:pb-20">
+            <div class="flex flex-col gap-2">
+                <h2 class="text-3xl font-bold text-white md:text-5xl">Our branches</h2>
+                <p class="text-soft md:text-lg">Choose the branch nearest you to see its plans and contact details.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <article
+                    v-for="b in branchCards"
+                    :key="b.slug"
+                    class="flex flex-col gap-3 rounded-2xl bg-navy-800 p-6 transition"
+                    :class="b.current ? 'border-2 border-gold' : 'border border-navy-600 hover:border-navy-500'"
+                >
+                    <div class="flex items-start justify-between gap-3">
+                        <h3 class="text-xl font-bold text-white">{{ b.name }}</h3>
+                        <span v-if="b.current" class="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink">Selected</span>
+                    </div>
+                    <p v-if="b.address" class="flex gap-2 text-sm text-soft">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9FB0D4" stroke-width="2" class="mt-0.5 shrink-0"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                        {{ b.address }}
+                    </p>
+                    <a v-if="b.phone" :href="b.tel" class="flex items-center gap-2 text-sm font-semibold text-white hover:text-gold">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9FB0D4" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+                        {{ b.phone }}
+                    </a>
+                    <p v-if="b.coverageText" class="text-xs text-mute">Serving: {{ b.coverageText }}</p>
+                    <div class="mt-auto flex flex-wrap gap-2 pt-2">
+                        <button type="button" :class="b.current ? 'btn-gold' : 'btn-ghost'" @click="goBranch(b.slug, 'plans')">See plans</button>
+                        <a v-if="b.directions" :href="b.directions" target="_blank" rel="noopener" class="btn-ghost">Directions</a>
+                    </div>
+                </article>
             </div>
         </section>
 

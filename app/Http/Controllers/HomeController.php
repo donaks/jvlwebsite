@@ -75,7 +75,14 @@ class HomeController extends Controller
             ])->values(),
             'services' => $services,
             'startingPlan' => $cheapest ? ['speed' => $cheapest['speed'], 'price' => $cheapest['price']] : null,
-            'branches' => $branches->map(fn (Branch $b) => ['name' => $b->name, 'slug' => $b->slug])->values(),
+            'branches' => $branches->map(fn (Branch $b) => [
+                'name' => $b->name,
+                'slug' => $b->slug,
+                'phone' => $b->phone ?: config('site.phone'),
+                'address' => $b->address,
+                'map_location' => $b->map_location ?: $b->address,
+                'coverage' => $b->coverageList(),
+            ])->values(),
             'branch' => $branch ? [
                 'id' => $branch->id,
                 'name' => $branch->name,
