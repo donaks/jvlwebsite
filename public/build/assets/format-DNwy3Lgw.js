@@ -1,0 +1,1 @@
+function e(e,t=!0){return`₱`+(Number(e)||0).toLocaleString(`en-PH`,{minimumFractionDigits:t?2:0,maximumFractionDigits:t?2:0})}function t(e){return`tel:`+String(e||``).replace(/[^0-9+]/g,``)}export{t as n,e as t};
