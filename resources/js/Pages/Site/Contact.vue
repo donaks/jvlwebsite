@@ -1,7 +1,7 @@
 <script setup>
 import { Head, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import BranchTabs from '../../Components/BranchTabs.vue';
+import { Link } from '@inertiajs/vue3';
 import SiteLayout from '../../Layouts/SiteLayout.vue';
 import { openApply } from '../../stores/site';
 import { telHref } from '../../utils/format';
@@ -38,12 +38,13 @@ const fbFeedUrl = computed(() =>
     <Head title="Contact & location" />
 
     <section class="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 md:px-6 md:py-16">
-        <BranchTabs />
-
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex max-w-2xl flex-col gap-2">
                 <h1 class="text-4xl font-bold text-white md:text-6xl">Contact &amp; location</h1>
                 <p class="text-soft md:text-lg">Visit, call or message us. We'll get back to you as soon as we can.</p>
+                <p v-if="branch && (page.props.branches || []).length > 1" class="text-sm text-sky">
+                    Showing the {{ branch.name }} office · <Link href="/branches" class="font-semibold text-gold underline">Change branch</Link>
+                </p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn-gold" @click="openApply()">Apply / ask about coverage</button>

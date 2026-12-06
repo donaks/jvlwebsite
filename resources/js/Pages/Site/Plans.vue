@@ -1,7 +1,6 @@
 <script setup>
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
-import BranchTabs from '../../Components/BranchTabs.vue';
 import SiteLayout from '../../Layouts/SiteLayout.vue';
 import { openApply, openCoverage, openLocation, ui } from '../../stores/site';
 import { peso, telHref } from '../../utils/format';
@@ -45,13 +44,12 @@ const cardPerks = ['Free installation', 'No hidden charges', '24/7 support'];
     <Head title="Plans & prices" />
 
     <section class="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-12 md:gap-8 md:px-6 md:py-16">
-        <BranchTabs />
-
         <div class="flex flex-col gap-2">
             <div v-if="branch" class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span class="text-sm font-semibold text-sky">
                     {{ branch.name }} branch<template v-if="ui.area"> · {{ ui.area }} · fiber available</template>
                 </span>
+                <Link v-if="branches.length > 1" href="/branches" class="text-sm font-semibold text-gold underline">Change branch</Link>
                 <button v-if="hasAreas" type="button" class="text-sm font-semibold text-gold underline" @click="openLocation()">
                     {{ ui.area ? 'Change barangay' : 'Check my barangay' }}
                 </button>
