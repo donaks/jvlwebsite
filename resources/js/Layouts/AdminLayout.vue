@@ -20,7 +20,10 @@ const isActive = (href) => page.url.startsWith(href);
 <template>
     <div class="flex min-h-screen flex-wrap">
         <aside class="flex w-full flex-col gap-1 border-b border-navy-700 bg-navy-900 p-5 md:w-60 md:border-r md:border-b-0">
-            <div class="font-display text-lg font-bold text-white">JVL Star Admin</div>
+            <div class="flex items-center gap-2.5">
+                <img src="/images/logo-mark.png" alt="" width="54" height="35" class="h-9 w-auto rounded-md" />
+                <span class="font-display text-lg font-bold text-white">Admin</span>
+            </div>
             <div class="mb-4 truncate text-sm text-mute">{{ user?.name }}</div>
             <nav class="flex flex-wrap gap-1 md:flex-col">
                 <Link

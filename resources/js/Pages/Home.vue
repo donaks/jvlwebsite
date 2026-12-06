@@ -150,11 +150,12 @@ const steps = [
         <!-- Header -->
         <header class="border-b border-navy-700">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3.5 md:px-6 md:py-4">
-                <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold text-white md:text-xl">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand">
-                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFC23D" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" /></svg>
+                <a href="/" class="flex items-center gap-3" aria-label="JVL Star Internet and Cable TV, home">
+                    <img src="/images/logo-mark.png" alt="JVL Star" width="72" height="47" class="h-11 w-auto rounded-lg md:h-12" />
+                    <span class="hidden leading-tight sm:block">
+                        <span class="block font-display text-lg font-bold text-white">JVL Star</span>
+                        <span class="block text-xs font-medium text-soft">Internet and Cable TV</span>
                     </span>
-                    <span>JVL Star<span class="hidden sm:inline"> Cable TV</span></span>
                 </a>
                 <nav class="hidden flex-wrap gap-7 text-[15px] font-medium text-slate-200 lg:flex">
                     <a href="#plans" class="hover:text-white">Plans</a>
@@ -403,7 +404,10 @@ const steps = [
 
         <footer class="border-t border-navy-700">
             <div class="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-5 py-8 text-sm text-mute md:px-6">
-                <span>© {{ new Date().getFullYear() }} JVL Star Cable TV, Inc. All rights reserved.</span>
+                <span class="flex items-center gap-3">
+                    <img src="/images/logo-mark.png" alt="" width="54" height="35" class="h-9 w-auto rounded-md" />
+                    © {{ new Date().getFullYear() }} JVL Star Cable TV, Inc. All rights reserved.
+                </span>
                 <div class="flex gap-5">
                     <a href="#plans" class="hover:text-white">Plans</a>
                     <a href="/login" class="hover:text-white">Staff login</a>
