@@ -12,7 +12,7 @@ function submit() {
     <Head title="Admin sign in" />
     <main class="flex min-h-screen items-center justify-center p-6">
         <form class="card flex w-full max-w-sm flex-col gap-5 p-8" @submit.prevent="submit">
-            <img src="/images/logo.png" alt="JVL Star Internet and Cable TV" width="160" height="147" class="mx-auto h-28 w-auto rounded-xl" />
+            <img src="/images/logo.png" alt="JVL Star Internet and Cable TV" width="160" height="147" class="mx-auto h-40 w-auto rounded-2xl" />
             <div>
                 <h1 class="text-3xl font-bold text-white">Admin sign in</h1>
                 <p class="mt-1 text-sm text-mute">JVL Star Cable TV · products &amp; services</p>

@@ -71,10 +71,10 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
         <header class="sticky top-0 z-30 border-b border-navy-700 bg-navy-950/95 backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 md:px-6">
                 <Link href="/" class="flex items-center gap-3" aria-label="JVL Star Internet and Cable TV, home">
-                    <img src="/images/logo-mark.png" alt="JVL Star" width="72" height="47" class="h-11 w-auto rounded-lg md:h-12" />
+                    <img src="/images/logo-mark.png" alt="JVL Star" width="110" height="72" class="h-14 w-auto rounded-xl md:h-[72px]" />
                     <span class="hidden leading-tight sm:block">
-                        <span class="block font-display text-lg font-bold text-white">JVL Star</span>
-                        <span class="block text-xs font-medium text-soft">Internet and Cable TV</span>
+                        <span class="block font-display text-xl font-bold text-white md:text-2xl">JVL Star</span>
+                        <span class="block text-sm font-medium text-soft">Internet and Cable TV</span>
                     </span>
                 </Link>
 
@@ -128,7 +128,7 @@ watch(() => branch.value?.slug, (slug) => loadArea(slug));
         <footer class="mt-8 border-t border-navy-700">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-8 text-sm text-mute md:px-6">
                 <span class="flex items-center gap-3">
-                    <img src="/images/logo-mark.png" alt="" width="54" height="35" class="h-9 w-auto rounded-md" />
+                    <img src="/images/logo-mark.png" alt="" width="86" height="56" class="h-14 w-auto rounded-lg" />
                     © {{ new Date().getFullYear() }} JVL Star Cable TV, Inc.
                 </span>
                 <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2">
